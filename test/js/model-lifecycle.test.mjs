@@ -24,6 +24,22 @@ test("first-party lifecycle entries preserve historical model lookups", () => {
       replacement: "claude-opus-5-5", note: undefined,
     });
   }
+  for (const id of ["claude-sonnet-4-5", "claude-sonnet-4-5-20250929"]) {
+    assert.deepEqual(modelLifecycle(id), {
+      status: "retired", deprecatedOn: "2026-09-30", retiresOn: "2026-11-30",
+      replacement: "claude-sonnet-5-5", note: undefined,
+    });
+  }
+  for (const id of ["o1", "o1-2024-12-17"]) {
+    assert.deepEqual(modelLifecycle(id), {
+      status: "retired", deprecatedOn: "2026-04-22", retiresOn: "2026-10-23",
+      replacement: "gpt-5.6-sol", note: undefined,
+    });
+  }
+  assert.deepEqual(modelLifecycle("gpt-5.1"), {
+    status: "deprecated", deprecatedOn: "2026-10-01", retiresOn: "2027-04-01",
+    replacement: "gpt-6.2-sol", note: undefined,
+  });
   assert.equal(modelLifecycle("claude-opus-5-5"), undefined);
   assert.equal(modelLifecycle("claude-opus-4-50"), undefined);
   assert.equal(modelLifecycle("GROK-3").status, "retired");

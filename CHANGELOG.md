@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- Correct `gpt-5.6-sol` Standard short-context pricing after the promotion ended on 2026-11-30. Per million tokens, input costs $5.00, output $30.00, and cached input $0.50.
+- Warn for retired OpenAI models, including legacy GPT, o-series, Codex, deep research, and GPT Image models. Historical pricing and context lookups remain available.
+- Report the 2026-11-30 Claude Sonnet 4.5 retirement and its replacement, `claude-sonnet-5-5`. Include the retirement dates and replacement for Claude Opus 4.1.
+- Include OpenAI notice and shutdown dates in deprecation warnings. Affected GPT-5 and o3 models retire on 2026-12-11, followed by GPT-4o mini TTS on 2027-01-06, GPT-4o and GPT-4.1 models on 2027-01-14, `gpt-5.5-cyber-preview` on 2027-02-01, GPT-4o transcription models on 2027-02-26, and `gpt-5.1`, `gpt-5.3-codex`, and `gpt-5.4-nano` on 2027-04-01.
+
 ## 0.19.1 — 2026-11-27
 
 ### Fixed

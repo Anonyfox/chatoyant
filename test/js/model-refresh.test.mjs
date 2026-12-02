@@ -28,7 +28,7 @@ describe("2026-10 model refresh", () => {
   });
 
   it("exposes refreshed token, cache, and media prices", () => {
-    assert.deepEqual(getPricing("gpt-5.6-sol"), { input: 4, output: 20, cached: 0.4 });
+    assert.deepEqual(getPricing("gpt-5.6-sol"), { input: 5, output: 30, cached: 0.5 });
     assert.deepEqual(getPricing("gpt-5.6-terra"), { input: 2, output: 12, cached: 0.2 });
     assert.deepEqual(getPricing("gpt-5.6-luna"), { input: 0.2, output: 1.2, cached: 0.02 });
     assert.deepEqual(getPricing("gpt-6.2-astra"), { input: 8, output: 40, cached: 0.4 });

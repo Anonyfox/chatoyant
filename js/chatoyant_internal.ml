@@ -1042,8 +1042,7 @@ const PRICING = Object.freeze({
   "grok-imagine-image-quality": { input: 0, output: 0, perImage: 0.04 },
   "grok-imagine-video-1.5": { input: 0, output: 0, perSecond: 0.08 },
   "grok-imagine-video-1.5-lite": { input: 0, output: 0, perSecond: 0.02 },
-  // OpenAI promotional price, until 2026-11-30.
-  "gpt-5.6-sol": { input: 4, output: 20, cached: 0.4 },
+  "gpt-5.6-sol": { input: 5, output: 30, cached: 0.5 },
   "gpt-5.6-terra": { input: 2, output: 12, cached: 0.2 },
   "gpt-5.6-luna": { input: 0.2, output: 1.2, cached: 0.02 },
   "gpt-5.5": { input: 5, output: 30, cached: 0.5 },

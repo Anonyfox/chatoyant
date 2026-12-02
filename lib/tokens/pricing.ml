@@ -71,8 +71,7 @@ let all =
     ("grok-imagine-image-quality", p ~input:0.0 ~output:0.0 ~per_image:0.04 ());
     ("grok-imagine-video-1.5", p ~input:0.0 ~output:0.0 ~per_second:0.08 ());
     ("grok-imagine-video-1.5-lite", p ~input:0.0 ~output:0.0 ~per_second:0.02 ());
-    (* OpenAI promotional price, until 2026-11-30. *)
-    ("gpt-5.6-sol", p ~input:4.0 ~output:20.0 ~cached:0.4 ());
+    ("gpt-5.6-sol", p ~input:5.0 ~output:30.0 ~cached:0.5 ());
     ("gpt-5.6-terra", p ~input:2.0 ~output:12.0 ~cached:0.2 ());
     ("gpt-5.6-luna", p ~input:0.2 ~output:1.2 ~cached:0.02 ());
     ("gpt-5.5", p ~input:5.0 ~output:30.0 ~cached:0.5 ());

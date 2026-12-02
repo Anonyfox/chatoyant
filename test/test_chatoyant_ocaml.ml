@@ -1368,6 +1368,26 @@ let () =
     (retired.status = Retired
     && retired.retires_on = Some "2026-11-19"
     && retired.replacement = None);
+  let sonnet = Option.get (L.lifecycle "claude-sonnet-4-5") in
+  assert_true "Sonnet 4.5 retirement"
+    (sonnet.status = Retired
+    && sonnet.deprecated_on = Some "2026-09-30"
+    && sonnet.retires_on = Some "2026-11-30"
+    && sonnet.replacement = Some "claude-sonnet-5-5");
+  assert_true "Sonnet 4.5 snapshot"
+    (L.lifecycle "claude-sonnet-4-5-20250929" = Some sonnet);
+  let o1 = Option.get (L.lifecycle "o1") in
+  assert_true "o1 retirement"
+    (o1.status = Retired
+    && o1.deprecated_on = Some "2026-04-22"
+    && o1.retires_on = Some "2026-10-23"
+    && o1.replacement = Some "gpt-5.6-sol");
+  let gpt = Option.get (L.lifecycle "gpt-5.1") in
+  assert_true "GPT-5.1 deprecation"
+    (gpt.status = Deprecated
+    && gpt.deprecated_on = Some "2026-10-01"
+    && gpt.retires_on = Some "2027-04-01"
+    && gpt.replacement = Some "gpt-6.2-sol");
   let opus = Option.get (L.lifecycle "claude-opus-4-5") in
   assert_true "Opus deprecation"
     (opus.status = Deprecated
@@ -1607,7 +1627,7 @@ let () =
   check_price "muse-spark-1.3" 1.25 4.25 (Some 0.15) None None;
   check_price "muse-spark-1.3-contributor" 0.1 0.2 (Some 0.002) None None;
   check_price "muse-wonder-1.0" 4.0 20.0 (Some 0.2) None None;
-  check_price "gpt-5.6-sol" 4.0 20.0 (Some 0.4) None None;
+  check_price "gpt-5.6-sol" 5.0 30.0 (Some 0.5) None None;
   check_price "gpt-5.6-terra" 2.0 12.0 (Some 0.2) None None;
   check_price "gpt-5.6-luna" 0.2 1.2 (Some 0.02) None None;
   check_price "gpt-4-turbo" 10.0 30.0 None None None;
