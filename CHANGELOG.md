@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.19.2 — 2026-12-02
+
 ### Fixed
 
 - Correct `gpt-5.6-sol` Standard short-context pricing after the promotion ended on 2026-11-30. Per million tokens, input costs $5.00, output $30.00, and cached input $0.50.
