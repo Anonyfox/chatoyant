@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.19.3 — 2026-12-03
+
 ### Fixed
 
 - JavaScript streaming calls now cancel the response body when you stop reading early.
