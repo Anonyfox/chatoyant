@@ -115,6 +115,7 @@ const fitted = fitMessages([{ role: 'user', content: 'x', traceId: 1 }], { maxTo
 export type FitPreservesElement = Expect<Equal<typeof fitted, { role: string; content: string; traceId: number }[]>>;
 export type ChatGenerate = Expect<Equal<ReturnType<Chat['generate']>, Promise<string>>>;
 export type ChatResult = Expect<Equal<ReturnType<Chat['generateWithResult']>, Promise<GenerationResult>>>;
+export type ResponsesRefusal = Expect<Equal<GenerationResult["refusal"], string | undefined>>;
 export type ChatStream = Expect<Equal<ReturnType<Chat['stream']>, AsyncIterable<string>>>;
 export type ChatAccumulate = Expect<Equal<ReturnType<Chat['streamAccumulate']>, Promise<string>>>;
 export type ChatLast = Expect<Equal<Chat['lastResult'], GenerationResult | null>>;

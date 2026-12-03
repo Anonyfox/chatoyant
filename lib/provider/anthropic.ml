@@ -947,6 +947,11 @@ let append_block_field name text block =
   in
   Raw_block (Chatoyant_runtime.Json.Object fields)
 
+let has_tool_input json =
+  match string_field "type" json with
+  | Some ("tool_use" | "server_tool_use" | "mcp_tool_use") -> true
+  | _ -> false
+
 let append_delta index delta blocks =
   let current =
     match List.nth_opt blocks index with Some block -> block | None -> Text ""
@@ -961,7 +966,8 @@ let append_delta index delta blocks =
     | Signature_delta text -> append_block_field "signature" text current
     | Input_json_delta part -> (
         match current with
-        | Raw_block json when string_field "type" json = Some "tool_use" ->
+        | Server_tool_use _ -> append_block_field "input" part current
+        | Raw_block json when has_tool_input json ->
             append_block_field "input" part current
         | Tool_use { id; name; input = Chatoyant_runtime.Json.String existing }
           ->
@@ -1027,8 +1033,8 @@ let stream_state_to_response state =
     List.map
       (fun block ->
         let json = content_block_json block in
-        match (string_field "type" json, field "input" json) with
-        | Some "tool_use", Some (Chatoyant_runtime.Json.String text) -> (
+        match (has_tool_input json, field "input" json) with
+        | true, Some (Chatoyant_runtime.Json.String text) -> (
             match
               ( Chatoyant_runtime.Json.parse text,
                 Chatoyant_runtime.Json.as_object json )

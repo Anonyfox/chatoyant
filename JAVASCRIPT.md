@@ -95,6 +95,8 @@ const result = await OpenAI.createResponse(messages, { reasoning: "high" });
 const data = await OpenAI.responseStructured(messages, PersonSchema);
 ```
 
+When the model refuses, `result.refusal` carries its explanation and `result.content` contains only output text.
+
 Both also exist on `Meta`. Provider HTTP failures throw `ProviderError`
 carrying `status`, `errorType`, `errorCode`, and `errorParam` from the
 provider's error envelope alongside the original message.

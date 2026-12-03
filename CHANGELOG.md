@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- JavaScript streaming calls now cancel the response body when you stop reading early.
+- Anthropic streaming results now preserve the full JSON input for server tools such as web search.
+
+### Added
+
+- JavaScript Responses API results expose optional refusal text in `result.refusal`.
+
 ## 0.19.2 — 2026-12-02
 
 ### Fixed

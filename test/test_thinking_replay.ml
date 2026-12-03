@@ -384,7 +384,26 @@ let test_stream () =
   check "stream persistence and replay" blocks
     (List.hd (assistants (replay_once (restore session))))
 
+let test_server_tool_input () =
+  let chunks =
+    [
+      {|{"type":"content_block_start","index":0,"content_block":{"type":"server_tool_use","id":"srv","name":"web_search","input":{}}}|};
+      {|{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"q\":"}}|};
+      {|{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"\"x\"}"}}|};
+      {|{"type":"content_block_stop","index":0}|};
+    ]
+    |> List.map (fun data ->
+        let kind = Option.get (Json.as_string (get "type" (parse data))) in
+        "event: " ^ kind ^ "\ndata: " ^ data ^ "\n\n")
+  in
+  match A.response_of_stream_chunks chunks with
+  | Ok { response_content = [ A.Server_tool_use { input; raw; _ } ]; _ } ->
+      check "server tool input" (parse {|{"q":"x"}|}) input;
+      check "server tool raw input" input (get "input" raw)
+  | _ -> failwith "expected streamed server tool use"
+
 let () =
+  test_server_tool_input ();
   test_loop ();
   test_legacy ();
   test_final_thinking ();

@@ -268,3 +268,57 @@ describe("Provider HTTP behavior", () => {
     }
   });
 });
+
+describe("Responses and SSE results", () => {
+  const frame = 'data: {"choices":[{"delta":{"content":"hello"}}]}\n\n';
+
+  it("cancels the SSE reader when iteration stops early", async () => {
+    let cancelled = false;
+    const response = new Response(new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode(frame)); },
+      cancel() {
+        cancelled = true;
+        throw new Error("already disconnected");
+      },
+    }));
+    for await (const text of OpenAI.parseSSEStream(response)) {
+      assert.equal(text, "hello");
+      break;
+    }
+    assert.equal(cancelled, true);
+    assert.equal(response.body.locked, false);
+  });
+
+  it("releases the SSE reader after consuming every frame", async () => {
+    const response = sseResponse(frame, frame);
+    const chunks = [];
+    for await (const text of OpenAI.parseSSEStream(response)) chunks.push(text);
+    assert.deepEqual(chunks, ["hello", "hello"]);
+    assert.equal(response.body.locked, false);
+  });
+
+  it("forwards readable stream cancellation to the response body", async (t) => {
+    let cancelled = false;
+    const response = new Response(new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode(frame)); },
+      cancel() { cancelled = true; },
+    }));
+    t.mock.method(globalThis, "fetch", async () => response);
+    const stream = OpenAI.chatStreamReadable([Message.user("hello")], { apiKey: "test" });
+    for await (const text of stream) {
+      assert.equal(text, "hello");
+      break;
+    }
+    assert.equal(cancelled, true);
+    assert.equal(response.body.locked, false);
+  });
+
+  it("returns Responses refusal text separately from output content", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => Response.json({
+      output: [{ type: "message", content: [{ type: "refusal", refusal: "I decline." }] }],
+    }));
+    const result = await OpenAI.createResponse([Message.user("hello")], { apiKey: "test" });
+    assert.equal(result.refusal, "I decline.");
+    assert.equal(result.content, "");
+  });
+});

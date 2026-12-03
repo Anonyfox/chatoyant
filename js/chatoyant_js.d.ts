@@ -343,6 +343,8 @@ export interface Usage {
 /** Unified generation result returned by `Chat.generateWithResult()` and provider clients. */
 export interface GenerationResult {
   content: string;
+  /** Refusal text from a Responses API message, when provided. */
+  refusal?: string;
   reasoningContent: string;
   usage: Usage;
   timing: { latencyMs?: number; latency_ms?: number; timeToFirstTokenMs?: number; [key: string]: unknown };

@@ -1830,16 +1830,17 @@ async function openAICompatibleStreamAccumulate(provider, messages, options = {}
 }
 
 function streamReadableFromAsyncIterable(iterable) {
+  const iterator = iterable[Symbol.asyncIterator]();
   return new ReadableStream({
-    async start(controller) {
-      try {
-        for await (const chunk of iterable) controller.enqueue(typeof chunk === "string" ? chunk : chunk?.content || "");
-        controller.close();
-      } catch (error) {
-        controller.error(error);
-      }
+    async pull(controller) {
+      const { value, done } = await iterator.next();
+      if (done) controller.close();
+      else controller.enqueue(typeof value === "string" ? value : value?.content || "");
     },
-  });
+    async cancel() {
+      await iterator.return?.();
+    },
+  }, { highWaterMark: 0 });
 }
 
 async function providerEmbed(provider, input, options = {}) {
@@ -3125,10 +3126,11 @@ class Chat {
       body: encode_model_request(body),
     }, this._timeoutFor(provider, options), provider);
     const output = json.output || [];
-    const content = output
+    const parts = output
       .filter((item) => item.type === "message")
-      .flatMap((item) => (item.content || []).filter((c) => c.type === "output_text").map((c) => c.text || ""))
-      .join("");
+      .flatMap((item) => item.content || []);
+    const content = parts.filter((c) => c.type === "output_text").map((c) => c.text || "").join("");
+    const refusals = parts.filter((c) => c.type === "refusal" && typeof c.refusal === "string");
     const toolCalls = output
       .filter((item) => item.type === "function_call")
       .map((item) => ({
@@ -3147,6 +3149,7 @@ class Chat {
     }, provider);
     return {
       content,
+      ...(refusals.length ? { refusal: refusals.map((c) => c.refusal).join("") } : {}),
       reasoningContent: "",
       usage,
       timing: {},
@@ -3417,26 +3420,36 @@ class Chat {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let boundary;
-      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
-        const event = buffer.slice(0, boundary);
-        buffer = buffer.slice(boundary + 2);
-        for (const line of event.split(/\r?\n/)) {
-          if (!line.startsWith("data:")) continue;
-          const data = line.slice(5).trim();
-          if (!data || data === "[DONE]") continue;
-          try {
-            const text = selectText(JSON.parse(data));
+    let finished = false;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          finished = true;
+          break;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        let boundary;
+        while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+          const event = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          for (const line of event.split(/\r?\n/)) {
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (!data || data === "[DONE]") continue;
+            let text;
+            try {
+              text = selectText(JSON.parse(data));
+            } catch (_) {
+              // Ignore malformed provider stream frames instead of killing the iterator.
+            }
             if (text) yield text;
-          } catch (_) {
-            // Ignore malformed provider stream frames instead of killing the iterator.
           }
         }
       }
+    } finally {
+      if (!finished) await reader.cancel().catch(() => {});
+      reader.releaseLock();
     }
   }
 
