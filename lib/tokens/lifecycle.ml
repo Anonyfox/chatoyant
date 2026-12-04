@@ -64,6 +64,9 @@ let entry = function
   | "gpt-4o-mini-2024-07-18" | "gpt-4.1" | "gpt-4.1-mini" ->
       dated Deprecated "2026-10-14" "2027-01-14" (Some "gpt-6-luna")
   | "gpt-5.5-cyber-preview" -> dated Deprecated "2026-11-05" "2027-02-01" None
+  | "gpt-4o-mini-transcribe-2025-03-20" ->
+      dated Deprecated "2026-07-20" "2027-01-20"
+        (Some "gpt-4o-mini-transcribe-2025-12-15")
   | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe" ->
       dated Deprecated "2026-08-26" "2027-02-26" (Some "gpt-live-transcribe")
   | "gpt-5.3-codex" | "gpt-5.1" ->
@@ -103,20 +106,30 @@ let entry = function
       Some retired
   | _ -> None
 
+let is_digit = function '0' .. '9' -> true | _ -> false
+
+(* Dated snapshot suffixes: Anthropic uses -YYYYMMDD, OpenAI -YYYY-MM-DD. *)
+let snapshot_base id =
+  let n = String.length id in
+  let digits pos len = String.for_all is_digit (String.sub id pos len) in
+  if n > 9 && id.[n - 9] = '-' && digits (n - 8) 8 then
+    Some (String.sub id 0 (n - 9))
+  else if
+    n > 11
+    && id.[n - 11] = '-'
+    && id.[n - 6] = '-'
+    && id.[n - 3] = '-'
+    && digits (n - 10) 4
+    && digits (n - 5) 2
+    && digits (n - 2) 2
+  then Some (String.sub id 0 (n - 11))
+  else None
+
 let lifecycle model =
   let id = String.lowercase_ascii model in
   match entry id with
   | Some _ as info -> info
-  | None ->
-      let n = String.length id in
-      if
-        n > 9
-        && id.[n - 9] = '-'
-        && String.for_all
-             (function '0' .. '9' -> true | _ -> false)
-             (String.sub id (n - 8) 8)
-      then entry (String.sub id 0 (n - 9))
-      else None
+  | None -> Option.bind (snapshot_base id) entry
 
 let warning model =
   let suffix prefix = Option.fold ~none:"" ~some:(( ^ ) prefix) in

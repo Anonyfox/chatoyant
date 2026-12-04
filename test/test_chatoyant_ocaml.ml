@@ -1405,6 +1405,28 @@ let () =
     [ "grok-imagine-image-quality"; "grok-imagine-image-pro" ];
   let model = "claude-opus-4-5-20251101" in
   assert_true "Opus snapshot" (L.lifecycle model = Some opus);
+  List.iter
+    (fun (snapshot, base) ->
+      assert_true
+        ("OpenAI snapshot " ^ snapshot)
+        (L.lifecycle snapshot <> None
+        && L.lifecycle snapshot = L.lifecycle base))
+    [
+      ("gpt-5-2025-08-07", "gpt-5");
+      ("GPT-5-PRO-2025-10-06", "gpt-5-pro");
+      ("o3-pro-2025-06-10", "o3-pro");
+      ("gpt-4.1-2025-04-14", "gpt-4.1");
+      ("gpt-5.1-2025-11-13", "gpt-5.1");
+      ("o4-mini-2025-04-16", "o4-mini");
+    ];
+  let transcribe = Option.get (L.lifecycle "gpt-4o-mini-transcribe-2025-03-20") in
+  assert_true "older transcribe snapshot keeps its own dates"
+    (transcribe.status = Deprecated
+    && transcribe.deprecated_on = Some "2026-07-20"
+    && transcribe.retires_on = Some "2027-01-20"
+    && transcribe.replacement = Some "gpt-4o-mini-transcribe-2025-12-15");
+  assert_true "unknown dated id" (L.lifecycle "gpt-6.2-sol-2026-11-01" = None);
+  assert_true "malformed dated suffix" (L.lifecycle "gpt-5-2025-0807" = None);
   assert_true "current Opus" (L.lifecycle "claude-opus-5-5" = None);
   let warnings = ref [] in
   L.set_warning_handler (fun message -> warnings := message :: !warnings);

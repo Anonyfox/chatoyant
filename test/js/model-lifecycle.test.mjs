@@ -36,6 +36,19 @@ test("first-party lifecycle entries preserve historical model lookups", () => {
       replacement: "gpt-5.6-sol", note: undefined,
     });
   }
+  for (const [snapshot, base] of [
+    ["gpt-5-2025-08-07", "gpt-5"], ["gpt-5-mini-2025-08-07", "gpt-5-mini"],
+    ["o3-pro-2025-06-10", "o3-pro"], ["gpt-4.1-2025-04-14", "gpt-4.1"],
+    ["gpt-5.4-nano-2026-03-17", "gpt-5.4-nano"], ["o4-mini-2025-04-16", "o4-mini"],
+  ]) {
+    assert.ok(modelLifecycle(snapshot), snapshot);
+    assert.deepEqual(modelLifecycle(snapshot), modelLifecycle(base));
+  }
+  assert.deepEqual(modelLifecycle("gpt-4o-mini-transcribe-2025-03-20"), {
+    status: "deprecated", deprecatedOn: "2026-07-20", retiresOn: "2027-01-20",
+    replacement: "gpt-4o-mini-transcribe-2025-12-15", note: undefined,
+  });
+  assert.equal(modelLifecycle("gpt-6.2-sol-2026-11-01"), undefined);
   assert.deepEqual(modelLifecycle("gpt-5.1"), {
     status: "deprecated", deprecatedOn: "2026-10-01", retiresOn: "2027-04-01",
     replacement: "gpt-6.2-sol", note: undefined,

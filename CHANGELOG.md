@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- Lifecycle lookups and deprecation warnings now recognise OpenAI dated snapshot ids such as `gpt-5-2025-08-07` (`-YYYY-MM-DD` suffix), so snapshots retiring on 2026-12-11 warn like their base model. `gpt-4o-mini-transcribe-2025-03-20` keeps its own dates (retires 2027-01-20).
+
 ## 0.19.3 — 2026-12-03
 
 ### Fixed
