@@ -27,6 +27,12 @@ const CSS_SRC = join(ROOT, "doc/odoc-brand.css");
 const ODOC_CSS = join(OUT, "odoc.support/odoc.css");
 const INDEX = join(OUT, "index.html");
 const GUIDES = new Map([
+  [join(OUT, "chatoyant/tool_calling.html"), {
+    title: "LLM tool calling in OCaml and TypeScript | Chatoyant",
+    description: "Define a typed function, handle tool errors and return a result to OpenAI, Anthropic or xAI in a non-streaming chat.",
+    label: "LLM tool calling in OCaml and TypeScript",
+    summary: "a temperature converter, argument validation and provider selection",
+  }],
   [join(OUT, "chatoyant/structured_outputs.html"), {
     title: "Structured LLM output with JSON Schema in OCaml and TypeScript | Chatoyant",
     description: "Get typed JSON objects from an LLM in OCaml and TypeScript with Chatoyant codecs and schemas. Covers validation errors and provider request differences.",
@@ -415,6 +421,7 @@ await writeFile(
     `- [README](${blob("README.md")}): overview, install, providers, package size table`,
     `- [JAVASCRIPT.md](${blob("JAVASCRIPT.md")}): JavaScript and TypeScript guide for the npm package`,
     `- [OCAML.md](${blob("OCAML.md")}): OCaml guide (Eio runtime, ppx codecs, typed tools)`,
+    `- [LLM tool calling](${SITE}chatoyant/tool_calling.html): typed function calling in OCaml and TypeScript with OpenAI, Anthropic or xAI`,
     `- [Structured LLM output](${SITE}chatoyant/structured_outputs.html): typed JSON Schema examples in OCaml and TypeScript, validation errors and provider differences`,
     `- [OCaml LLM guide](${SITE}chatoyant/ocaml_llm_guide.html): GPT-6, Claude 5.5 and Grok 4.7 with Eio`,
     `- [JavaScript LLM SDK sizes](${SITE}chatoyant/js_llm_sdk_size.html): measured install and bundle bytes, method and TypeScript example`,

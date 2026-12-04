@@ -65,6 +65,8 @@ Start with one of these:
   install, a first call per provider, tools, structured output and per-request cost.
 - [Structured LLM output with JSON Schema in OCaml and TypeScript](https://anonyfox.github.io/chatoyant/chatoyant/structured_outputs.html):
   typed results that are validated before your code sees them.
+- [LLM tool calling in OCaml and TypeScript](https://anonyfox.github.io/chatoyant/chatoyant/tool_calling.html):
+  a typed local function the model calls, with argument validation, tool errors and provider swaps.
 - [Smallest JavaScript LLM SDK: measured sizes](https://anonyfox.github.io/chatoyant/chatoyant/js_llm_sdk_size.html):
   install and bundle sizes next to the openai, Anthropic, AI SDK and LangChain packages.
 

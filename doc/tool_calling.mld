@@ -1,0 +1,89 @@
+{0 LLM tool calling in OCaml and TypeScript}
+
+Register a local function with the chat when the model needs a calculation to answer a question. In this example the user asks for 20 degrees Celsius in Fahrenheit. The model supplies the arguments, Chatoyant runs the converter locally, and the next model request carries its result (68 degrees Fahrenheit). The program prints the model's final answer.
+
+{1 Define the tool}
+
+In OCaml, [module%tool] derives [Fahrenheit.tool] from the request and answer types and the [run] function. The comment on [run] describes the tool to the model.
+
+{[
+module%tool Fahrenheit = struct
+  type request = { celsius : float }
+  type answer = { fahrenheit : float }
+
+  (** Convert a temperature in degrees Celsius to degrees Fahrenheit. *)
+  let run : request -> (answer, string) result =
+   fun { celsius } ->
+    if celsius < -273.15 then Error "Temperature is below absolute zero"
+    else Ok { fahrenheit = (celsius *. 1.8) +. 32. }
+end
+]}
+
+In TypeScript, [createTool] takes the parameter schema and the function to execute. The schema gives [args.celsius] its numeric type.
+
+{[
+import { Chat, Schema, createTool } from "chatoyant";
+
+const fahrenheit = createTool({
+  name: "fahrenheit",
+  description: "Convert a temperature in degrees Celsius to degrees Fahrenheit.",
+  parameters: { celsius: Schema.Number() },
+  execute({ args }) {
+    const celsius: number = args.celsius;
+    if (celsius < -273.15) throw new Error("Temperature is below absolute zero");
+    return { fahrenheit: celsius * 1.8 + 32 };
+  },
+});
+]}
+
+{1 Run a non-streaming chat}
+
+In OCaml, register the generated tool before calling [generate].
+
+{[
+let convert env =
+  let chat = Chatoyant.openai ~model:"gpt-6-luna" env in
+  let open Chatoyant.Chat in
+  match
+    chat |> add_tool Fahrenheit.tool
+    |> user "Use the fahrenheit tool to convert 20 degrees Celsius."
+    |> generate
+  with
+  | Ok answer -> print_endline answer
+  | Error error -> prerr_endline (Chatoyant.Error.provider error)
+]}
+
+With [chatoyant] and [eio_main] installed, build the executable with [dune build examples/tool_calling/guide_entry.exe]. The build needs no key. To run it, set [OPENAI_API_KEY] in the environment and use [dune exec examples/tool_calling/guide_entry.exe].
+
+In TypeScript, register the converter with [addTool]. The iteration limit below allows up to four provider requests, including the final answer.
+
+{[
+export async function convert() {
+  const chat = new Chat({ model: "gpt-6-luna" });
+  chat.addTool(fahrenheit);
+  chat.user("Use the fahrenheit tool to convert 20 degrees Celsius.");
+  const result = await chat.generateWithResult({ maxIterations: 4 });
+  console.log(result.content);
+  return result.content;
+}
+]}
+
+The OCaml blocks come from {{:https://github.com/Anonyfox/chatoyant/tree/main/examples/tool_calling}the runnable example}. The TypeScript blocks come from {{:https://github.com/Anonyfox/chatoyant/blob/main/test/typed/tool_calling.ts}the type-checked example}. Call its exported [convert()] function to run it with the same environment variable.
+
+{1 Change providers}
+
+Change the line that creates the chat. For Anthropic, use [let chat = Chatoyant.anthropic ~model:"claude-sonnet-5-5" env in] or [const chat = new Chat({ model: "claude-sonnet-5-5" });] and set [ANTHROPIC_API_KEY]. For xAI, use [let chat = Chatoyant.xai ~model:"grok-4.7" env in] or [const chat = new Chat({ model: "grok-4.7" });] and set [XAI_API_KEY].
+
+{1 Invalid arguments and tool errors}
+
+A call with a string in the [celsius] field fails before the converter runs. OCaml validates the arguments against the tool schema, then decodes the request record. TypeScript validates the arguments against the schema from [parameters] before invoking [execute].
+
+A numeric value below absolute zero passes the schema check. The OCaml handler returns [Error] and the TypeScript handler throws. In either case the chat loop sends the error message back with the original call ID, so the model can correct the argument or explain the failure. If a provider request itself fails, [generate] returns a provider error and [generateWithResult] rejects its promise.
+
+{1 When to skip tool calling}
+
+If the caller already has a Celsius value and only needs the converted number, call the conversion function directly. If the task is to extract typed fields from text, see {{:structured_outputs.html}structured LLM output}.
+
+{1 Related documentation}
+
+See {{:https://github.com/Anonyfox/chatoyant/blob/main/OCAML.md}Tools As Modules} and {{:https://github.com/Anonyfox/chatoyant/blob/main/JAVASCRIPT.md}Chat Sessions And Tools} for the language references.
