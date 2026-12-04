@@ -1409,8 +1409,7 @@ let () =
     (fun (snapshot, base) ->
       assert_true
         ("OpenAI snapshot " ^ snapshot)
-        (L.lifecycle snapshot <> None
-        && L.lifecycle snapshot = L.lifecycle base))
+        (L.lifecycle snapshot <> None && L.lifecycle snapshot = L.lifecycle base))
     [
       ("gpt-5-2025-08-07", "gpt-5");
       ("GPT-5-PRO-2025-10-06", "gpt-5-pro");
@@ -1419,7 +1418,9 @@ let () =
       ("gpt-5.1-2025-11-13", "gpt-5.1");
       ("o4-mini-2025-04-16", "o4-mini");
     ];
-  let transcribe = Option.get (L.lifecycle "gpt-4o-mini-transcribe-2025-03-20") in
+  let transcribe =
+    Option.get (L.lifecycle "gpt-4o-mini-transcribe-2025-03-20")
+  in
   assert_true "older transcribe snapshot keeps its own dates"
     (transcribe.status = Deprecated
     && transcribe.deprecated_on = Some "2026-07-20"
