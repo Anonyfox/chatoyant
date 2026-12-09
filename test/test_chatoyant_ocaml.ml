@@ -1432,10 +1432,7 @@ let () =
     [
       ("tts-1", "2026-10-01", "2027-01-06", "gpt-realtime-2.1-mini");
       ("gpt-realtime", "2026-07-20", "2027-01-20", "gpt-realtime-2.1");
-      ( "gpt-realtime-mini",
-        "2026-07-20",
-        "2027-01-20",
-        "gpt-realtime-2.1-mini" );
+      ("gpt-realtime-mini", "2026-07-20", "2027-01-20", "gpt-realtime-2.1-mini");
       ("gpt-audio", "2026-07-20", "2027-01-20", "gpt-audio-1.5");
       ("gpt-image-2", "2026-11-10", "2027-02-10", "gpt-image-2.6-sunburst");
       ("whisper-1", "2026-08-26", "2027-02-26", "gpt-live-transcribe");
