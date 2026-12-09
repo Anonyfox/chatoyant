@@ -37,6 +37,8 @@ test("first-party lifecycle entries preserve historical model lookups", () => {
     });
   }
   for (const [snapshot, base] of [
+    ["gpt-realtime-2025-08-28", "gpt-realtime"],
+    ["gpt-image-2-2026-04-21", "gpt-image-2"],
     ["gpt-5-2025-08-07", "gpt-5"], ["gpt-5-mini-2025-08-07", "gpt-5-mini"],
     ["o3-pro-2025-06-10", "o3-pro"], ["gpt-4.1-2025-04-14", "gpt-4.1"],
     ["gpt-5.4-nano-2026-03-17", "gpt-5.4-nano"], ["o4-mini-2025-04-16", "o4-mini"],
@@ -57,6 +59,28 @@ test("first-party lifecycle entries preserve historical model lookups", () => {
   assert.equal(modelLifecycle("claude-opus-4-50"), undefined);
   assert.equal(modelLifecycle("GROK-3").status, "retired");
   assert.equal(modelLifecycle("grok-3").retiresOn, undefined);
+});
+
+test("OpenAI audio, realtime, image and transcription deprecations", () => {
+  for (const [ids, deprecatedOn, retiresOn, replacement] of [
+    [["tts-1", "tts-1-hd"], "2026-10-01", "2027-01-06", "gpt-realtime-2.1-mini"],
+    [["gpt-realtime", "gpt-4o-realtime"], "2026-07-20", "2027-01-20", "gpt-realtime-2.1"],
+    [["gpt-realtime-mini", "gpt-4o-mini-realtime"], "2026-07-20", "2027-01-20", "gpt-realtime-2.1-mini"],
+    [["gpt-audio", "gpt-4o-audio", "gpt-audio-mini", "gpt-4o-mini-audio"], "2026-07-20", "2027-01-20", "gpt-audio-1.5"],
+    [["gpt-image-2"], "2026-11-10", "2027-02-10", "gpt-image-2.6-sunburst"],
+    [["whisper-1", "gpt-4o-transcribe-diarize"], "2026-08-26", "2027-02-26", "gpt-live-transcribe"],
+    [["gpt-realtime-2"], "2026-12-01", "2027-06-01", "gpt-realtime-2.1"],
+    [["gpt-live-1"], "2026-12-01", "2027-06-01", "gpt-live-1.1"],
+  ]) {
+    for (const id of ids) {
+      assert.deepEqual(modelLifecycle(id), {
+        status: "deprecated", deprecatedOn, retiresOn, replacement, note: undefined,
+      }, id);
+    }
+  }
+  for (const id of ["gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-audio-1.5", "gpt-image-2.6-sunburst", "gpt-live-1.1"]) {
+    assert.equal(modelLifecycle(id), undefined, id);
+  }
 });
 
 test("requests preserve model ids and warn once even if the logger throws", async (t) => {

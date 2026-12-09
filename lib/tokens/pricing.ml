@@ -64,6 +64,8 @@ let all =
     ("grok-build-0.1", p ~input:1.0 ~output:2.0 ~cached:0.2 ());
     ("muse-spark-1.3", p ~input:1.25 ~output:4.25 ~cached:0.15 ());
     ("muse-spark-1.3-contributor", p ~input:0.1 ~output:0.2 ~cached:0.002 ());
+    (* No long-context tier. *)
+    ("muse-ember-1.1", p ~input:0.07 ~output:0.35 ~cached:0.002 ());
     (* >200K input (including cached tokens) bills 0.30/1.50/0.012, not modelled. *)
     ("muse-ember-1.0", p ~input:0.1 ~output:0.5 ~cached:0.004 ());
     ("muse-wonder-1.0", p ~input:4.0 ~output:20.0 ~cached:0.2 ());

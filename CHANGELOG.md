@@ -6,6 +6,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Added standard pricing for Meta `muse-ember-1.1` ($0.07 input, $0.35 output, and $0.002 cached input per million tokens) and its 1,048,576-token context window.
+
+### Fixed
+
+- Lifecycle metadata and one-time deprecation warnings now cover these OpenAI models, grouped by shutdown date.
+  - 2027-01-06 — `tts-1`, `tts-1-hd`.
+  - 2027-01-20 — `gpt-realtime`, `gpt-4o-realtime`, `gpt-realtime-mini`, `gpt-4o-mini-realtime`, `gpt-audio`, `gpt-4o-audio`, `gpt-audio-mini`, `gpt-4o-mini-audio`.
+  - 2027-02-10 — `gpt-image-2`.
+  - 2027-02-26 — `whisper-1`, `gpt-4o-transcribe-diarize`.
+  - 2027-06-01 — `gpt-realtime-2`, `gpt-live-1`.
+
 ## 0.19.4 — 2026-12-04
 
 ### Fixed

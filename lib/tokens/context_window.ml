@@ -24,6 +24,8 @@ let all =
     ("muse-spark-1.3", 1_048_576);
     ("muse-spark-1.3-contributor", 1_048_576);
     ("muse-wonder-1.0", 1_048_576);
+    (* https://dev.meta.ai/docs/muse-ember (2026-12-09) *)
+    ("muse-ember-1.1", 1_048_576);
     (* https://dev.meta.ai/docs/muse-ember (2026-11-09) *)
     ("muse-ember-1.0", 1_048_576);
     ("gpt-5.6-cyber", 400_000);

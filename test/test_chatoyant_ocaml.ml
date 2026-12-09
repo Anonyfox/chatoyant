@@ -1411,12 +1411,45 @@ let () =
         ("OpenAI snapshot " ^ snapshot)
         (L.lifecycle snapshot <> None && L.lifecycle snapshot = L.lifecycle base))
     [
+      ("gpt-realtime-2025-08-28", "gpt-realtime");
+      ("gpt-image-2-2026-04-21", "gpt-image-2");
       ("gpt-5-2025-08-07", "gpt-5");
       ("GPT-5-PRO-2025-10-06", "gpt-5-pro");
       ("o3-pro-2025-06-10", "o3-pro");
       ("gpt-4.1-2025-04-14", "gpt-4.1");
       ("gpt-5.1-2025-11-13", "gpt-5.1");
       ("o4-mini-2025-04-16", "o4-mini");
+    ];
+  List.iter
+    (fun (id, notice, shutdown, replacement) ->
+      let info = Option.get (L.lifecycle id) in
+      assert_true
+        ("OpenAI deprecation " ^ id)
+        (info.status = Deprecated
+        && info.deprecated_on = Some notice
+        && info.retires_on = Some shutdown
+        && info.replacement = Some replacement))
+    [
+      ("tts-1", "2026-10-01", "2027-01-06", "gpt-realtime-2.1-mini");
+      ("gpt-realtime", "2026-07-20", "2027-01-20", "gpt-realtime-2.1");
+      ( "gpt-realtime-mini",
+        "2026-07-20",
+        "2027-01-20",
+        "gpt-realtime-2.1-mini" );
+      ("gpt-audio", "2026-07-20", "2027-01-20", "gpt-audio-1.5");
+      ("gpt-image-2", "2026-11-10", "2027-02-10", "gpt-image-2.6-sunburst");
+      ("whisper-1", "2026-08-26", "2027-02-26", "gpt-live-transcribe");
+      ("gpt-realtime-2", "2026-12-01", "2027-06-01", "gpt-realtime-2.1");
+      ("gpt-live-1", "2026-12-01", "2027-06-01", "gpt-live-1.1");
+    ];
+  List.iter
+    (fun id -> assert_true ("active " ^ id) (L.lifecycle id = None))
+    [
+      "gpt-realtime-2.1";
+      "gpt-realtime-2.1-mini";
+      "gpt-audio-1.5";
+      "gpt-image-2.6-sunburst";
+      "gpt-live-1.1";
     ];
   let transcribe =
     Option.get (L.lifecycle "gpt-4o-mini-transcribe-2025-03-20")
@@ -1603,6 +1636,7 @@ let () =
       (pricing.cache_write_1h_per_million = write_1h)
   in
   check_price "gpt-6-cyber" 20.0 100.0 (Some 2.0) None None;
+  check_price "muse-ember-1.1" 0.07 0.35 (Some 0.002) None None;
   check_price "muse-ember-1.0" 0.1 0.5 (Some 0.004) None None;
   check_price "claude-fable-5-2" 8.0 40.0 (Some 0.2) (Some 10.0) (Some 16.0);
   check_price "claude-mythos-5-2" 8.0 40.0 (Some 0.2) (Some 10.0) (Some 16.0);
@@ -1674,6 +1708,8 @@ let () =
     (Option.get (Chatoyant.Tokens.Context_window.get "gpt-6-astra-healthcare"));
   assert_equal_int 1_050_000
     (Option.get (Chatoyant.Tokens.Context_window.get "gpt-6-cyber"));
+  assert_equal_int 1_048_576
+    (Option.get (Chatoyant.Tokens.Context_window.get "muse-ember-1.1"));
   assert_equal_int 1_048_576
     (Option.get (Chatoyant.Tokens.Context_window.get "muse-ember-1.0"));
   assert_equal_int 1_050_000

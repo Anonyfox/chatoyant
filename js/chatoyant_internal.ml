@@ -983,7 +983,7 @@ const XAI_MODELS = Object.freeze([
   "grok-code-fast-1", "grok-imagine-image", "grok-imagine-image-pro", "grok-imagine-video",
 ]);
 const META_MODELS = Object.freeze([
-  "muse-spark-1.3", "muse-spark-1.3-contributor", "muse-wonder-1.0", "muse-ember-1.0",
+  "muse-spark-1.3", "muse-spark-1.3-contributor", "muse-wonder-1.0", "muse-ember-1.1", "muse-ember-1.0",
   "muse-spark-1.2", "muse-spark-1.1", "muse-spark-1.2-contributor",
 ]);
 const MODELS_BY_PROVIDER = Object.freeze({
@@ -999,6 +999,7 @@ const PRICING = Object.freeze({
   "gpt-6-cyber": { input: 20, output: 100, cached: 2 },
   "claude-fable-5-2": { input: 8, output: 40, cached: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
   "claude-mythos-5-2": { input: 8, output: 40, cached: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
+  "muse-ember-1.1": { input: 0.07, output: 0.35, cached: 0.002 },
   // >200K input (including cached tokens) bills 0.30/1.50/0.012, not modelled.
   "muse-ember-1.0": { input: 0.1, output: 0.5, cached: 0.004 },
   // OpenAI bills >272K input at a higher long-context tier not modelled here.
@@ -1181,6 +1182,7 @@ const CONTEXT_WINDOWS = Object.freeze({
   "muse-spark-1.3-contributor": 1048576,
   "muse-wonder-1.0": 1048576,
   // https://dev.meta.ai/docs/muse-ember (2026-11-09)
+  "muse-ember-1.1": 1048576,
   "muse-ember-1.0": 1048576,
   "gpt-5.6-cyber": 400000,
   "gpt-5.3-codex": 400000,

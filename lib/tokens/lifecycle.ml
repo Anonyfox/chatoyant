@@ -58,21 +58,34 @@ let entry = function
       dated Deprecated "2026-06-11" "2026-12-11" (Some "gpt-6.1-terra")
   | "gpt-5-nano" ->
       dated Deprecated "2026-06-11" "2026-12-11" (Some "gpt-6-luna")
-  | "gpt-4o-mini-tts" ->
+  | "gpt-4o-mini-tts" | "tts-1" | "tts-1-hd" ->
       dated Deprecated "2026-10-01" "2027-01-06" (Some "gpt-realtime-2.1-mini")
   | "gpt-4o" | "gpt-4o-2024-08-06" | "gpt-4o-2024-11-20" | "gpt-4o-mini"
   | "gpt-4o-mini-2024-07-18" | "gpt-4.1" | "gpt-4.1-mini" ->
       dated Deprecated "2026-10-14" "2027-01-14" (Some "gpt-6-luna")
-  | "gpt-5.5-cyber-preview" -> dated Deprecated "2026-11-05" "2027-02-01" None
+  | "gpt-realtime" | "gpt-4o-realtime" ->
+      dated Deprecated "2026-07-20" "2027-01-20" (Some "gpt-realtime-2.1")
+  | "gpt-realtime-mini" | "gpt-4o-mini-realtime" ->
+      dated Deprecated "2026-07-20" "2027-01-20" (Some "gpt-realtime-2.1-mini")
+  | "gpt-audio" | "gpt-4o-audio" | "gpt-audio-mini" | "gpt-4o-mini-audio" ->
+      dated Deprecated "2026-07-20" "2027-01-20" (Some "gpt-audio-1.5")
   | "gpt-4o-mini-transcribe-2025-03-20" ->
       dated Deprecated "2026-07-20" "2027-01-20"
         (Some "gpt-4o-mini-transcribe-2025-12-15")
-  | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe" ->
+  | "gpt-5.5-cyber-preview" -> dated Deprecated "2026-11-05" "2027-02-01" None
+  | "gpt-image-2" ->
+      dated Deprecated "2026-11-10" "2027-02-10" (Some "gpt-image-2.6-sunburst")
+  | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe" | "whisper-1"
+  | "gpt-4o-transcribe-diarize" ->
       dated Deprecated "2026-08-26" "2027-02-26" (Some "gpt-live-transcribe")
   | "gpt-5.3-codex" | "gpt-5.1" ->
       dated Deprecated "2026-10-01" "2027-04-01" (Some "gpt-6.2-sol")
   | "gpt-5.4-nano" ->
       dated Deprecated "2026-10-01" "2027-04-01" (Some "gpt-6-luna")
+  | "gpt-realtime-2" ->
+      dated Deprecated "2026-12-01" "2027-06-01" (Some "gpt-realtime-2.1")
+  | "gpt-live-1" ->
+      dated Deprecated "2026-12-01" "2027-06-01" (Some "gpt-live-1.1")
   | "grok-build-0.1" -> Some { retired with retires_on = Some "2026-11-19" }
   | "grok-imagine-image-quality" | "grok-imagine-image-pro" ->
       Some
