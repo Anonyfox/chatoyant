@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.19.5 — 2026-12-15
+
 ### Added
 
 - Added standard pricing for Meta `muse-ember-1.1` ($0.07 input, $0.35 output, and $0.002 cached input per million tokens) and its 1,048,576-token context window.
