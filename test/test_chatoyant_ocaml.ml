@@ -1373,8 +1373,7 @@ let () =
       let id = replacement ^ "-contributor" in
       let info = Option.get (L.lifecycle id) in
       assert_true id
-        (info.status = Retired
-        && info.deprecated_on = None
+        (info.status = Retired && info.deprecated_on = None
         && info.retires_on = Some "2026-12-16"
         && info.replacement = Some replacement);
       assert_true replacement (L.lifecycle replacement = None))

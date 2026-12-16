@@ -91,8 +91,8 @@ let entry = function
       dated Retired "2025-11-18" "2026-02-17" (Some "gpt-5.1-chat-latest")
   | "codex-mini-latest" ->
       dated Retired "2025-11-17" "2026-02-12" (Some "gpt-5-codex-mini")
-  | "text-moderation-007" | "text-moderation-stable"
-  | "text-moderation-latest" ->
+  | "text-moderation-007" | "text-moderation-stable" | "text-moderation-latest"
+    ->
       dated Retired "2025-04-28" "2025-10-27" (Some "omni-moderation")
   | "o1-mini" -> dated Retired "2025-04-28" "2025-10-27" (Some "o4-mini")
   | "gpt-4o-realtime-preview-2024-10-01" ->
@@ -111,9 +111,8 @@ let entry = function
       dated Retired "2023-11-06" "2024-09-13" (Some "gpt-3.5-turbo")
   | "gpt-3.5-turbo-0301" ->
       dated Retired "2023-06-13" "2024-09-13" (Some "gpt-3.5-turbo")
-  | "text-ada-001" | "text-babbage-001" | "text-curie-001"
-  | "text-davinci-001" | "text-davinci-002" | "text-davinci-003"
-  | "code-davinci-002" ->
+  | "text-ada-001" | "text-babbage-001" | "text-curie-001" | "text-davinci-001"
+  | "text-davinci-002" | "text-davinci-003" | "code-davinci-002" ->
       dated Retired "2023-07-06" "2024-01-04" (Some "gpt-3.5-turbo-instruct")
   | "ada" | "babbage" ->
       dated Retired "2023-07-06" "2024-01-04" (Some "babbage-002")
