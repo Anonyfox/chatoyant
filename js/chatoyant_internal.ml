@@ -938,6 +938,7 @@ const PROVIDER_IDS = Object.freeze(Object.keys(PROVIDERS));
 
 const OPENAI_MODELS = Object.freeze([
   "gpt-6-cyber",
+  "gpt-6.3-astra", "gpt-6.3-astra-healthcare",
   "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.2-astra-law",
   "gpt-6.2-astra-healthcare", "gpt-6.2-sol-healthcare", "gpt-6-astra-healthcare", "gpt-6.1-sol-healthcare",
   "gpt-6-astra", "gpt-6-astra-law", "gpt-6-rosalind", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-cyber", "gpt-5.5-cyber", "gpt-5.5-cyber-preview", "gpt-5.3-codex", "chat-latest", "gpt-5-search-api",
@@ -1003,6 +1004,8 @@ const PRICING = Object.freeze({
   // >200K input (including cached tokens) bills 0.30/1.50/0.012, not modelled.
   "muse-ember-1.0": { input: 0.1, output: 0.5, cached: 0.004 },
   // OpenAI bills >272K input at a higher long-context tier not modelled here.
+  "gpt-6.3-astra": { input: 8, output: 40, cached: 0.4 },
+  "gpt-6.3-astra-healthcare": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.2-astra": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.2-astra-healthcare": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.2-sol": { input: 2, output: 10, cached: 0.1 },
@@ -1161,6 +1164,8 @@ const CONTEXT_WINDOWS = Object.freeze({
   "gpt-6-cyber": 1050000,
   "claude-fable-5-2": 1000000,
   "claude-mythos-5-2": 1000000,
+  "gpt-6.3-astra": 1050000,
+  "gpt-6.3-astra-healthcare": 1050000,
   "gpt-6.2-astra": 1050000,
   "gpt-6.2-astra-healthcare": 1050000,
   "gpt-6.2-sol": 1050000,

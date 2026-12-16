@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Added Standard short-context pricing for `gpt-6.3-astra` and `gpt-6.3-astra-healthcare` ($8 input, $40 output, and $0.40 cached input per million tokens).
+- Added 1,050,000-token context windows for `gpt-6.3-astra` and `gpt-6.3-astra-healthcare`.
+
+### Fixed
+
+- Marked GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, and o3-pro as retired on December 11, 2026. Added missing OpenAI and Anthropic retirement dates and replacements.
+- Recorded the December 16, 2026 retirement of Muse Spark 1.3 and 1.2 Contributor on Model API. Historical prices remain available.
+
 ## 0.19.5 — 2026-12-15
 
 ### Added

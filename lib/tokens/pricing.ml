@@ -11,6 +11,8 @@ let all =
     ("gpt-6-cyber", p ~input:20.0 ~output:100.0 ~cached:2.0 ());
     (* OpenAI short-context Standard rates. Law and Healthcare configuration
        promotional pricing is available at least through 2026-12-31. *)
+    ("gpt-6.3-astra", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
+    ("gpt-6.3-astra-healthcare", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.2-astra", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.2-astra-healthcare", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.2-sol", p ~input:2.0 ~output:10.0 ~cached:0.1 ());

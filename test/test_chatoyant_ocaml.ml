@@ -1368,6 +1368,33 @@ let () =
     (retired.status = Retired
     && retired.retires_on = Some "2026-11-19"
     && retired.replacement = None);
+  List.iter
+    (fun replacement ->
+      let id = replacement ^ "-contributor" in
+      let info = Option.get (L.lifecycle id) in
+      assert_true id
+        (info.status = Retired
+        && info.deprecated_on = None
+        && info.retires_on = Some "2026-12-16"
+        && info.replacement = Some replacement);
+      assert_true replacement (L.lifecycle replacement = None))
+    [ "muse-spark-1.3"; "muse-spark-1.2" ];
+  List.iter
+    (fun (id, date, replacement) ->
+      let info = Option.get (L.lifecycle id) in
+      assert_true id
+        (info.status = Retired
+        && info.retires_on = Some date
+        && info.replacement = replacement))
+    [
+      ("gpt-5-2025-08-07", "2026-12-11", Some "gpt-6.2-sol");
+      ("o3-pro", "2026-12-11", Some "gpt-6.2-sol");
+      ("gpt-audio-mini-2025-10-06", "2026-07-23", Some "gpt-audio-1.5");
+      ("sora-2", "2026-09-24", None);
+      ("code-cushman-001", "2023-03-23", Some "gpt-4o");
+      ("claude-3-7-sonnet-20250219", "2026-02-19", Some "claude-sonnet-5-5");
+      ("claude-2.1", "2025-07-21", Some "claude-opus-4-8");
+    ];
   let sonnet = Option.get (L.lifecycle "claude-sonnet-4-5") in
   assert_true "Sonnet 4.5 retirement"
     (sonnet.status = Retired
@@ -1643,6 +1670,8 @@ let () =
       assert_equal_int 1_000_000
         (Option.get (Chatoyant.Tokens.Context_window.get model)))
     [ "claude-fable-5-2"; "claude-mythos-5-2" ];
+  check_price "gpt-6.3-astra" 8.0 40.0 (Some 0.4) None None;
+  check_price "gpt-6.3-astra-healthcare" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.2-astra" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.2-astra-healthcare" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.2-sol" 2.0 10.0 (Some 0.1) None None;
@@ -1690,6 +1719,11 @@ let () =
   check_price "grok-4.5" 2.0 6.0 (Some 0.3) None None;
   check_price "claude-opus-9" 4.0 20.0 (Some 0.2) (Some 5.0) (Some 8.0);
   check_price "gpt-6-foo" 2.0 10.0 (Some 0.1) None None;
+  assert_equal_int 1_050_000
+    (Option.get (Chatoyant.Tokens.Context_window.get "gpt-6.3-astra"));
+  assert_equal_int 1_050_000
+    (Option.get
+       (Chatoyant.Tokens.Context_window.get "gpt-6.3-astra-healthcare"));
   assert_equal_int 1_050_000
     (Option.get (Chatoyant.Tokens.Context_window.get "gpt-6.2-astra"));
   assert_equal_int 1_050_000
