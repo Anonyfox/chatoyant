@@ -87,7 +87,7 @@ describe("2026-10 model refresh", () => {
       return new Response(JSON.stringify(response), { status: 200, headers: { "content-type": "application/json" } });
     };
     try {
-      for (const model of ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]) {
+      for (const model of ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]) {
         for (const reasoning of [undefined, "off", "minimal", "high"]) {
           const chat = new Chat({ model, apiKey: "test" }).user("hello");
           chat.addTool(createTool({ name: "lookup", description: "Look up data", parameters: {}, execute: async () => "ok" }));

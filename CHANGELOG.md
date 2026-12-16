@@ -14,6 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - Marked GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, and o3-pro as retired on December 11, 2026. Added missing OpenAI and Anthropic retirement dates and replacements.
+- `gpt-6.3-astra` now maps reasoning `off` to `low` effort and sends tool calls through the Responses API, like GPT-6.2 Astra.
 - Recorded the December 16, 2026 retirement of Muse Spark 1.3 and 1.2 Contributor on Model API. Historical prices remain available.
 
 ## 0.19.5 — 2026-12-15

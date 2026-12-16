@@ -1844,6 +1844,7 @@ let () =
         [ "temperature"; "top_p"; "frequency_penalty"; "presence_penalty" ];
       assert_contains "\"effort\":\"low\"" (body_for model "minimal"))
     [
+      "gpt-6.3-astra";
       "gpt-6.2-astra";
       "gpt-6.2-sol";
       "gpt-6.1-terra";
@@ -1852,6 +1853,7 @@ let () =
       "gpt-6-sol";
       "gpt-6-luna";
     ];
+  assert_contains "\"effort\":\"low\"" (body_for "gpt-6.3-astra" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6.2-astra" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6.2-sol" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6-astra" "none");

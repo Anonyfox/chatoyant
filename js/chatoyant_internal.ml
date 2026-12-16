@@ -2673,7 +2673,7 @@ class Chat {
   _providerReasoningEffort(provider, value, model = "") {
     const effort = this._reasoningEffort(value);
     if (provider === "meta" && effort === "none") return undefined;
-    if (provider === "openai" && ((effort === "minimal" && model.startsWith("gpt-6")) || (effort === "none" && (model.startsWith("gpt-6.2-astra") || model.startsWith("gpt-6.2-sol") || model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.1-sol"))))) return "low";
+    if (provider === "openai" && ((effort === "minimal" && model.startsWith("gpt-6")) || (effort === "none" && (model.startsWith("gpt-6.3-astra") || model.startsWith("gpt-6.2-astra") || model.startsWith("gpt-6.2-sol") || model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.1-sol"))))) return "low";
     return effort;
   }
 
@@ -3181,7 +3181,7 @@ class Chat {
     if (
       provider === "openai" &&
       tools?.length &&
-      (model.startsWith("gpt-6.2-astra") || model.startsWith("gpt-6.2-sol") || model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.1-sol") || model.startsWith("gpt-6.1-terra") ||
+      (model.startsWith("gpt-6.3-astra") || model.startsWith("gpt-6.2-astra") || model.startsWith("gpt-6.2-sol") || model.startsWith("gpt-6-astra") || model.startsWith("gpt-6.1-sol") || model.startsWith("gpt-6.1-terra") ||
         (reasoningEffort && reasoningEffort !== "none" && this._openaiToolsRejectReasoning(model)))
     ) {
       return this._callOpenAIResponses(messages, options, { model, apiKey, baseUrl, reasoningEffort });

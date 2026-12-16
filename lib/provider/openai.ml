@@ -3130,7 +3130,7 @@ let provider_reasoning_json (options : Provider.options) =
           (effort = "minimal" && has "gpt-6")
           || effort = "none"
              && (has "gpt-6-astra" || has "gpt-6.1-sol" || has "gpt-6.2-astra"
-               || has "gpt-6.2-sol")
+               || has "gpt-6.2-sol" || has "gpt-6.3-astra")
         then "low"
         else effort
       in
