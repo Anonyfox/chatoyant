@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.19.6 — 2026-12-22
+
 ### Added
 
 - Added Standard short-context pricing for `gpt-6.3-astra` and `gpt-6.3-astra-healthcare` ($8 input, $40 output, and $0.40 cached input per million tokens).

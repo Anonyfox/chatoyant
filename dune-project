@@ -2,7 +2,7 @@
 (using melange 1.0)
 
 (name chatoyant)
-(version 0.19.5)
+(version 0.19.6)
 (generate_opam_files true)
 (authors "Anonyfox <max@anonyfox.com>")
 (maintainers "Anonyfox <max@anonyfox.com>")
