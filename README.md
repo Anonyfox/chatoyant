@@ -111,7 +111,7 @@ Model presets are available for quick intent-based calls: `fast`, `cheap`,
 | Preset | OpenAI | Anthropic | xAI | Meta |
 | --- | --- | --- | --- | --- |
 | fast / cheap | gpt-6-luna | claude-haiku-5-5 | grok-4.20-0309-non-reasoning | muse-spark-1.3 |
-| balanced | gpt-6.2-sol | claude-sonnet-5-5 | grok-4.3 | muse-spark-1.3 |
+| balanced | gpt-6.2-sol | claude-sonnet-5-6 | grok-4.3 | muse-spark-1.3 |
 | best / reasoning | gpt-6.2-astra | claude-fable-5-2 | grok-4.7 | muse-spark-1.3 |
 
 Also recognized: gpt-6.1-terra (text/image input, 1,050,000 context tokens,

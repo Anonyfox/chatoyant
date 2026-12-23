@@ -1362,6 +1362,15 @@ let () =
     (not (contains_substring "disabled" sonnet55_body));
   assert_true "sonnet 5.5 drops sampling"
     (not (contains_substring "temperature" sonnet55_body));
+  List.iter
+    (fun model ->
+      let body =
+        anthropic_body_for ~model ~temperature:(Some 0.7)
+          ~reasoning_effort:(Some "none")
+      in
+      assert_true model (not (contains_substring "\"thinking\"" body));
+      assert_true model (not (contains_substring "\"temperature\"" body)))
+    [ "claude-opus-5-6"; "claude-sonnet-5-6" ];
   let module L = Chatoyant.Tokens.Lifecycle in
   let retired = Option.get (L.lifecycle "grok-build-0.1") in
   assert_true "Grok Build retirement"
@@ -1484,6 +1493,15 @@ let () =
     && transcribe.replacement = Some "gpt-4o-mini-transcribe-2025-12-15");
   assert_true "unknown dated id" (L.lifecycle "gpt-6.2-sol-2026-11-01" = None);
   assert_true "malformed dated suffix" (L.lifecycle "gpt-5-2025-0807" = None);
+  List.iter
+    (fun id -> assert_true id (L.lifecycle id = None))
+    [
+      "claude-opus-5-6";
+      "claude-sonnet-5-6";
+      "gpt-6.3-astra-law";
+      "gpt-6.2-astra-law";
+      "gpt-6.2-cyber";
+    ];
   assert_true "current Opus" (L.lifecycle "claude-opus-5-5" = None);
   let warnings = ref [] in
   L.set_warning_handler (fun message -> warnings := message :: !warnings);
@@ -1587,7 +1605,7 @@ let () =
        (Chatoyant.Core.Preset.resolve_model_preset
           ~provider:Chatoyant.Provider.Provider.Anthropic
           Chatoyant.Core.Preset.Cheap));
-  assert_equal_string "claude-sonnet-5-5"
+  assert_equal_string "claude-sonnet-5-6"
     (Option.get
        (Chatoyant.Core.Preset.resolve_model_preset
           ~provider:Chatoyant.Provider.Provider.Anthropic
@@ -1658,6 +1676,7 @@ let () =
       (model ^ " cache write 1h")
       (pricing.cache_write_1h_per_million = write_1h)
   in
+  check_price "gpt-6.2-cyber" 40.0 200.0 (Some 2.0) None None;
   check_price "gpt-6-cyber" 20.0 100.0 (Some 2.0) None None;
   check_price "muse-ember-1.1" 0.07 0.35 (Some 0.002) None None;
   check_price "muse-ember-1.0" 0.1 0.5 (Some 0.004) None None;
@@ -1670,6 +1689,7 @@ let () =
         (Option.get (Chatoyant.Tokens.Context_window.get model)))
     [ "claude-fable-5-2"; "claude-mythos-5-2" ];
   check_price "gpt-6.3-astra" 8.0 40.0 (Some 0.4) None None;
+  check_price "gpt-6.3-astra-law" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.3-astra-healthcare" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.2-astra" 8.0 40.0 (Some 0.4) None None;
   check_price "gpt-6.2-astra-healthcare" 8.0 40.0 (Some 0.4) None None;
@@ -1699,8 +1719,10 @@ let () =
   check_price "claude-mythos-5" 10.0 50.0 (Some 1.0) (Some 12.5) (Some 20.0);
   assert_true "claude-mythos-5 exact price"
     (Chatoyant.Tokens.Pricing.has "claude-mythos-5");
+  check_price "claude-opus-5-6" 4.0 20.0 (Some 0.2) (Some 5.0) (Some 8.0);
   check_price "claude-opus-5-5" 4.0 20.0 (Some 0.2) (Some 5.0) (Some 8.0);
   check_price "claude-opus-5" 5.0 25.0 (Some 0.5) (Some 6.25) (Some 10.0);
+  check_price "claude-sonnet-5-6" 2.0 10.0 (Some 0.1) (Some 2.5) (Some 4.0);
   check_price "claude-sonnet-5-5" 2.0 10.0 (Some 0.1) (Some 2.5) (Some 4.0);
   check_price "claude-haiku-5-5" 0.1 0.5 (Some 0.01) (Some 0.125) (Some 0.2);
   check_price "grok-4.7" 2.0 6.0 (Some 0.5) None None;
@@ -1718,6 +1740,16 @@ let () =
   check_price "grok-4.5" 2.0 6.0 (Some 0.3) None None;
   check_price "claude-opus-9" 4.0 20.0 (Some 0.2) (Some 5.0) (Some 8.0);
   check_price "gpt-6-foo" 2.0 10.0 (Some 0.1) None None;
+  List.iter
+    (fun (model, expected) ->
+      assert_equal_int expected
+        (Option.get (Chatoyant.Tokens.Context_window.get model)))
+    [
+      ("claude-opus-5-6", 1_000_000);
+      ("claude-sonnet-5-6", 1_000_000);
+      ("gpt-6.3-astra-law", 1_050_000);
+      ("gpt-6.2-cyber", 1_050_000);
+    ];
   assert_equal_int 1_050_000
     (Option.get (Chatoyant.Tokens.Context_window.get "gpt-6.3-astra"));
   assert_equal_int 1_050_000
@@ -1844,6 +1876,8 @@ let () =
         [ "temperature"; "top_p"; "frequency_penalty"; "presence_penalty" ];
       assert_contains "\"effort\":\"low\"" (body_for model "minimal"))
     [
+      "gpt-6.3-astra-law";
+      "gpt-6.2-cyber";
       "gpt-6.3-astra";
       "gpt-6.2-astra";
       "gpt-6.2-sol";
@@ -1854,6 +1888,7 @@ let () =
       "gpt-6-luna";
     ];
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6.3-astra" "none");
+  assert_contains "\"effort\":\"low\"" (body_for "gpt-6.3-astra-law" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6.2-astra" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6.2-sol" "none");
   assert_contains "\"effort\":\"low\"" (body_for "gpt-6-astra" "none");

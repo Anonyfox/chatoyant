@@ -1,8 +1,11 @@
 let all =
   [
+    (* https://developers.openai.com/api/docs/models/gpt-6.2-cyber (2026-12-23) *)
+    ("gpt-6.2-cyber", 1_050_000);
     (* https://developers.openai.com/api/docs/models/gpt-6-cyber (2026-11-09) *)
     ("gpt-6-cyber", 1_050_000);
     ("gpt-6.3-astra", 1_050_000);
+    ("gpt-6.3-astra-law", 1_050_000);
     ("gpt-6.3-astra-healthcare", 1_050_000);
     ("gpt-6.2-astra", 1_050_000);
     ("gpt-6.2-astra-healthcare", 1_050_000);
@@ -19,8 +22,10 @@ let all =
     ("claude-mythos-5-2", 1_000_000);
     ("claude-fable-5-1", 1_000_000);
     ("claude-mythos-5-1", 1_000_000);
+    ("claude-opus-5-6", 1_000_000);
     ("claude-opus-5-5", 1_000_000);
     ("claude-opus-5", 1_000_000);
+    ("claude-sonnet-5-6", 1_000_000);
     ("claude-sonnet-5-5", 1_000_000);
     ("claude-haiku-5-5", 1_000_000);
     ("muse-spark-1.3", 1_048_576);

@@ -4,7 +4,7 @@ import { Chat, getPricing, getContextWindow, detectProviderByModel, getModelsFor
 
 const presets = {
   openai: ["gpt-6-luna", "gpt-6-luna", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.2-astra"],
-  anthropic: ["claude-haiku-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-2"],
+  anthropic: ["claude-haiku-5-5", "claude-haiku-5-5", "claude-sonnet-5-6", "claude-fable-5-2", "claude-fable-5-2"],
   xai: ["grok-4.20-0309-non-reasoning", "grok-4.20-0309-non-reasoning", "grok-4.3", "grok-4.7", "grok-4.7"],
   meta: Array(5).fill("muse-spark-1.3"),
 };
@@ -53,6 +53,10 @@ describe("2026-10 model refresh", () => {
 
   it("recognizes new models, contexts, and the precise chat-latest signature", () => {
     for (const [model, provider, context] of [
+      ["gpt-6.3-astra-law", "openai", 1050000],
+      ["gpt-6.2-cyber", "openai", 1050000],
+      ["claude-opus-5-6", "anthropic", 1000000],
+      ["claude-sonnet-5-6", "anthropic", 1000000],
       ["gpt-6.2-astra", "openai", 1050000],
       ["gpt-6.2-sol", "openai", 1050000],
       ["gpt-6.2-astra-healthcare", "openai", 1050000],
@@ -73,7 +77,7 @@ describe("2026-10 model refresh", () => {
     assert.equal(detectProviderByModel("chat"), null);
   });
 
-  it("shapes GPT-6 and Claude 5.5 requests using mock fetch", async () => {
+  it("shapes GPT-6 and Claude 5.5/5.6 requests using mock fetch", async () => {
     const originalFetch = globalThis.fetch;
     const seen = [];
     globalThis.fetch = async (url, init) => {
@@ -87,7 +91,7 @@ describe("2026-10 model refresh", () => {
       return new Response(JSON.stringify(response), { status: 200, headers: { "content-type": "application/json" } });
     };
     try {
-      for (const model of ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]) {
+      for (const model of ["gpt-6.3-astra-law", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]) {
         for (const reasoning of [undefined, "off", "minimal", "high"]) {
           const chat = new Chat({ model, apiKey: "test" }).user("hello");
           chat.addTool(createTool({ name: "lookup", description: "Look up data", parameters: {}, execute: async () => "ok" }));
@@ -98,7 +102,7 @@ describe("2026-10 model refresh", () => {
           assert.equal(request.body.reasoning?.effort, reasoning === "high" ? "high" : reasoning === undefined ? undefined : model === "gpt-6.1-terra" && reasoning === "off" ? "none" : "low");
         }
       }
-      for (const model of ["gpt-6-luna", "gpt-6-sol", "gpt-6.1-terra"]) {
+      for (const model of ["gpt-6.2-cyber", "gpt-6-luna", "gpt-6-sol", "gpt-6.1-terra"]) {
         await new Chat({ model, apiKey: "test" }).user("hello").generateWithResult({
           temperature: 0.5, topP: 0.7, frequencyPenalty: 0.2, presencePenalty: 0.2, maxTokens: 123, reasoning: "off",
         });
@@ -110,11 +114,21 @@ describe("2026-10 model refresh", () => {
         await new Chat({ model, apiKey: "test" }).user("hello").generateWithResult({ reasoning: "minimal" });
         assert.equal(seen.at(-1).body.reasoning_effort, "low");
       }
-      for (const model of ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"]) {
+      for (const model of ["claude-sonnet-5-6", "claude-opus-5-6", "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"]) {
         await new Chat({ model, apiKey: "test" }).user("hello").generateWithResult({ reasoning: "off", temperature: 0.5 });
         assert.ok(seen.at(-1).url.endsWith("/messages"));
         assert.equal(seen.at(-1).body.thinking, undefined);
         assert.equal(seen.at(-1).body.temperature, undefined);
+      }
+      for (const model of ["claude-sonnet-5-6", "claude-opus-5-6"]) {
+        const chat = new Chat({ model, apiKey: "test" }).user("hello");
+        chat.addTool(createTool({ name: "lookup", description: "Look up data", parameters: {}, execute: async () => "ok" }));
+        await chat.generateWithResult({ reasoning: "high" });
+        const { url, body } = seen.at(-1);
+        assert.ok(url.endsWith("/messages"));
+        assert.equal(body.tools[0].name, "lookup");
+        assert.equal(body.thinking.type, "adaptive");
+        assert.equal(body.output_config.effort, "high");
       }
     } finally {
       globalThis.fetch = originalFetch;

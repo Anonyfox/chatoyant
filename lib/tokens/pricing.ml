@@ -8,10 +8,12 @@ let p ?cached ?cache_write_5m ?cache_write_1h ?per_image ?per_second ~input
 let all =
   [
     (* OpenAI bills >272K input at a higher long-context tier not modelled here. *)
+    ("gpt-6.2-cyber", p ~input:40.0 ~output:200.0 ~cached:2.0 ());
     ("gpt-6-cyber", p ~input:20.0 ~output:100.0 ~cached:2.0 ());
     (* OpenAI short-context Standard rates. Law and Healthcare configuration
        promotional pricing is available at least through 2026-12-31. *)
     ("gpt-6.3-astra", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
+    ("gpt-6.3-astra-law", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.3-astra-healthcare", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.2-astra", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
     ("gpt-6.2-astra-healthcare", p ~input:8.0 ~output:40.0 ~cached:0.4 ());
@@ -47,12 +49,18 @@ let all =
     ( "claude-mythos-5-1",
       p ~input:10.0 ~output:50.0 ~cached:0.25 ~cache_write_5m:12.5
         ~cache_write_1h:20.0 () );
+    ( "claude-opus-5-6",
+      p ~input:4.0 ~output:20.0 ~cached:0.2 ~cache_write_5m:5.0
+        ~cache_write_1h:8.0 () );
     ( "claude-opus-5-5",
       p ~input:4.0 ~output:20.0 ~cached:0.2 ~cache_write_5m:5.0
         ~cache_write_1h:8.0 () );
     ( "claude-opus-5",
       p ~input:5.0 ~output:25.0 ~cached:0.5 ~cache_write_5m:6.25
         ~cache_write_1h:10.0 () );
+    ( "claude-sonnet-5-6",
+      p ~input:2.0 ~output:10.0 ~cached:0.1 ~cache_write_5m:2.5
+        ~cache_write_1h:4.0 () );
     ( "claude-sonnet-5-5",
       p ~input:2.0 ~output:10.0 ~cached:0.1 ~cache_write_5m:2.5
         ~cache_write_1h:4.0 () );
@@ -255,9 +263,9 @@ let family_model model =
     && (contains lower "fable" || contains lower "mythos")
   then Some "claude-fable-5-1"
   else if starts_with ~prefix:"claude" lower && contains lower "opus" then
-    Some "claude-opus-5-5"
+    Some "claude-opus-5-6"
   else if starts_with ~prefix:"claude" lower && contains lower "sonnet" then
-    Some "claude-sonnet-5-5"
+    Some "claude-sonnet-5-6"
   else if starts_with ~prefix:"claude" lower && contains lower "haiku" then
     Some "claude-haiku-5-5"
   else if starts_with ~prefix:"gpt-" lower && contains lower "-nano" then

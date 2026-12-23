@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Added pricing, cache rates, and 1,000,000-token windows for `claude-opus-5-6` and `claude-sonnet-5-6`. Both use always-on adaptive thinking.
+- Added Standard short-context pricing and 1,050,000-token windows for `gpt-6.3-astra-law` and `gpt-6.2-cyber`.
+
+### Changed
+
+- Anthropic’s `balanced` preset now selects `claude-sonnet-5-6`. Opus and Sonnet pricing fallbacks now use 5.6 rates.
+
 ## 0.19.6 — 2026-12-22
 
 ### Added

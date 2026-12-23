@@ -37,7 +37,7 @@ let resolve_model_preset ~provider preset =
   | Best, Anthropic -> Some "claude-fable-5-2"
   | Best, Xai -> Some "grok-4.7"
   | Balanced, Openai -> Some "gpt-6.2-sol"
-  | Balanced, Anthropic -> Some "claude-sonnet-5-5"
+  | Balanced, Anthropic -> Some "claude-sonnet-5-6"
   | Balanced, Xai -> Some "grok-4.3"
   | Reasoning, Openai -> Some "gpt-6.2-astra"
   | Reasoning, Anthropic -> Some "claude-fable-5-2"

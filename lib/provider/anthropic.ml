@@ -1429,13 +1429,13 @@ let anthropic_tool_of_provider_tool (tool : Provider.tool_definition) =
 
 (* Request-shaping family. Claude Opus 4.7+/5 and Sonnet 5 reject
    [budget_tokens] and sampling parameters. Fable/Mythos 5 and
-   Opus/Sonnet/Haiku 5.5 also reject disabled thinking configs; older
-   models keep the legacy surface. *)
+   Claude 5.5 and 5.6 also reject disabled thinking configs. Older models
+   keep the legacy surface. *)
 type model_family =
   | Legacy_family
   | Adaptive_preferred (* Opus 4.6 / Sonnet 4.6: adaptive recommended *)
   | Adaptive_only (* Opus 4.7 / 4.8 / Sonnet 5: no budget, no sampling *)
-  | Always_on_thinking (* Fable/Mythos 5 and Opus/Sonnet/Haiku 5.5: always on *)
+  | Always_on_thinking (* Cannot explicitly disable thinking *)
 
 let model_family model =
   let has prefix =
@@ -1443,7 +1443,8 @@ let model_family model =
     String.length model >= n && String.sub model 0 n = prefix
   in
   if
-    has "claude-fable-5" || has "claude-mythos-5" || has "claude-opus-5-5"
+    has "claude-fable-5" || has "claude-mythos-5" || has "claude-opus-5-6"
+    || has "claude-sonnet-5-6" || has "claude-opus-5-5"
     || has "claude-sonnet-5-5" || has "claude-haiku-5-5"
   then Always_on_thinking
   else if

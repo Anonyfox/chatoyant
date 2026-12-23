@@ -937,8 +937,8 @@ const PROVIDERS = Object.freeze({
 const PROVIDER_IDS = Object.freeze(Object.keys(PROVIDERS));
 
 const OPENAI_MODELS = Object.freeze([
-  "gpt-6-cyber",
-  "gpt-6.3-astra", "gpt-6.3-astra-healthcare",
+  "gpt-6.2-cyber", "gpt-6-cyber",
+  "gpt-6.3-astra", "gpt-6.3-astra-healthcare", "gpt-6.3-astra-law",
   "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.2-astra-law",
   "gpt-6.2-astra-healthcare", "gpt-6.2-sol-healthcare", "gpt-6-astra-healthcare", "gpt-6.1-sol-healthcare",
   "gpt-6-astra", "gpt-6-astra-law", "gpt-6-rosalind", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-cyber", "gpt-5.5-cyber", "gpt-5.5-cyber-preview", "gpt-5.3-codex", "chat-latest", "gpt-5-search-api",
@@ -958,7 +958,7 @@ const OPENAI_MODELS = Object.freeze([
   "gpt-oss-120b", "gpt-oss-20b", "gpt-image-1", "gpt-image-1-mini", "chatgpt-4o-latest",
 ]);
 const ANTHROPIC_MODELS = Object.freeze([
-  "claude-fable-5-2", "claude-mythos-5-2",
+  "claude-fable-5-2", "claude-mythos-5-2", "claude-opus-5-6", "claude-sonnet-5-6",
   "claude-fable-5-1", "claude-mythos-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-haiku-5-5",
   "claude-fable-5", "claude-mythos-5",
   "claude-opus-4-8", "claude-opus-4-7", "claude-sonnet-5",
@@ -997,6 +997,7 @@ const MODELS_BY_PROVIDER = Object.freeze({
 });
 
 const PRICING = Object.freeze({
+  "gpt-6.2-cyber": { input: 40, output: 200, cached: 2 },
   "gpt-6-cyber": { input: 20, output: 100, cached: 2 },
   "claude-fable-5-2": { input: 8, output: 40, cached: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
   "claude-mythos-5-2": { input: 8, output: 40, cached: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
@@ -1005,6 +1006,7 @@ const PRICING = Object.freeze({
   "muse-ember-1.0": { input: 0.1, output: 0.5, cached: 0.004 },
   // OpenAI bills >272K input at a higher long-context tier not modelled here.
   "gpt-6.3-astra": { input: 8, output: 40, cached: 0.4 },
+  "gpt-6.3-astra-law": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.3-astra-healthcare": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.2-astra": { input: 8, output: 40, cached: 0.4 },
   "gpt-6.2-astra-healthcare": { input: 8, output: 40, cached: 0.4 },
@@ -1030,8 +1032,10 @@ const PRICING = Object.freeze({
   "gpt-5-search-api": { input: 1.25, output: 10, cached: 0.125 },
   "claude-fable-5-1": { input: 10, output: 50, cached: 0.25, cacheWrite5m: 12.5, cacheWrite1h: 20 },
   "claude-mythos-5-1": { input: 10, output: 50, cached: 0.25, cacheWrite5m: 12.5, cacheWrite1h: 20 },
+  "claude-opus-5-6": { input: 4, output: 20, cached: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
   "claude-opus-5-5": { input: 4, output: 20, cached: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
   "claude-opus-5": { input: 5, output: 25, cached: 0.5, cacheWrite5m: 6.25, cacheWrite1h: 10 },
+  "claude-sonnet-5-6": { input: 2, output: 10, cached: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
   "claude-sonnet-5-5": { input: 2, output: 10, cached: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
   // Prompts >100K tokens bill 0.50/2.50/0.05/0.625/1, not modelled.
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cached: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2 },
@@ -1160,11 +1164,14 @@ const PRICING = Object.freeze({
 });
 
 const CONTEXT_WINDOWS = Object.freeze({
+  // https://developers.openai.com/api/docs/models/gpt-6.2-cyber (2026-12-23)
+  "gpt-6.2-cyber": 1050000,
   // https://developers.openai.com/api/docs/models/gpt-6-cyber (2026-11-09)
   "gpt-6-cyber": 1050000,
   "claude-fable-5-2": 1000000,
   "claude-mythos-5-2": 1000000,
   "gpt-6.3-astra": 1050000,
+  "gpt-6.3-astra-law": 1050000,
   "gpt-6.3-astra-healthcare": 1050000,
   "gpt-6.2-astra": 1050000,
   "gpt-6.2-astra-healthcare": 1050000,
@@ -1179,8 +1186,10 @@ const CONTEXT_WINDOWS = Object.freeze({
   "gpt-6-luna": 1050000,
   "claude-fable-5-1": 1000000,
   "claude-mythos-5-1": 1000000,
+  "claude-opus-5-6": 1000000,
   "claude-opus-5-5": 1000000,
   "claude-opus-5": 1000000,
+  "claude-sonnet-5-6": 1000000,
   "claude-sonnet-5-5": 1000000,
   "claude-haiku-5-5": 1000000,
   "muse-spark-1.3": 1048576,
@@ -2639,7 +2648,7 @@ class Chat {
   _resolvePreset(model, provider = "openai") {
     const presets = {
       openai: { fast: "gpt-6-luna", cheap: "gpt-6-luna", best: "gpt-6.2-astra", balanced: "gpt-6.2-sol", reasoning: "gpt-6.2-astra" },
-      anthropic: { fast: "claude-haiku-5-5", cheap: "claude-haiku-5-5", best: "claude-fable-5-2", balanced: "claude-sonnet-5-5", reasoning: "claude-fable-5-2" },
+      anthropic: { fast: "claude-haiku-5-5", cheap: "claude-haiku-5-5", best: "claude-fable-5-2", balanced: "claude-sonnet-5-6", reasoning: "claude-fable-5-2" },
       xai: { fast: "grok-4.20-0309-non-reasoning", cheap: "grok-4.20-0309-non-reasoning", best: "grok-4.7", balanced: "grok-4.3", reasoning: "grok-4.7" },
       // Presets select Muse Spark 1.3; the -contributor variant trains on request
       // data, so presets never select it.
@@ -2694,9 +2703,11 @@ class Chat {
   }
 
   // Claude Opus 4.7+/5 and Sonnet 5 reject budgets and sampling.
-  // Fable/Mythos 5 and Opus/Sonnet/Haiku 5.5 also reject disabled thinking.
+  // Fable/Mythos 5 and Claude 5.5/5.6 also reject disabled thinking.
   _anthropicFamily(model = "") {
-    if (model.startsWith("claude-fable-5") || model.startsWith("claude-mythos-5") || model.startsWith("claude-opus-5-5") || model.startsWith("claude-sonnet-5-5") || model.startsWith("claude-haiku-5-5")) return "always-on";
+    if (model.startsWith("claude-fable-5") || model.startsWith("claude-mythos-5") ||
+        model.startsWith("claude-opus-5-6") || model.startsWith("claude-sonnet-5-6") ||
+        model.startsWith("claude-opus-5-5") || model.startsWith("claude-sonnet-5-5") || model.startsWith("claude-haiku-5-5")) return "always-on";
     if (model.startsWith("claude-opus-5") || model.startsWith("claude-opus-4-8") || model.startsWith("claude-opus-4-7") || model.startsWith("claude-sonnet-5")) {
       return "adaptive-only";
     }
@@ -2722,7 +2733,7 @@ class Chat {
     if (!requested) {
       // Sonnet 5 runs adaptive thinking when the field is omitted; an explicit
       // reasoning "off" keeps the no-thinking behavior. Fable 5 rejects a
-      // disabled config, as do Opus/Sonnet/Haiku 5.5; omit it for those families.
+      // disabled config, as do the other always-on models.
       if (effort === "none" && family !== "always-on") return { type: "disabled" };
       return undefined;
     }
