@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.19.7 — 2026-12-23
+
 ### Added
 
 - Added pricing, cache rates, and 1,000,000-token windows for `claude-opus-5-6` and `claude-sonnet-5-6`. Both use always-on adaptive thinking.
