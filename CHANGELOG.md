@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- OCaml tool loops now use `Options.max_tool_iterations`. They always stopped after 8 rounds before; the documented default of 50 now applies.
+- Defaults set on an OCaml chat for `max_tool_iterations`, `retries`, `timeout_ms`, `local_timeout_ms`, and `tool_timeout_ms` are no longer replaced by the built-in values when a call does not set them.
+
 ## 0.19.7 — 2026-12-23
 
 ### Added

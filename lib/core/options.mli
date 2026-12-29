@@ -32,7 +32,12 @@ val default_retries : int
 val default_max_tool_iterations : int
 val default_tool_timeout_ms : int
 val default : t
+
 val merge : t -> t -> t
+(** [merge defaults overrides] prefers what [overrides] sets. A field of
+    [overrides] that is [None], or that still has its value from {!default},
+    counts as not set and leaves the value of [defaults]. *)
+
 val temperature_of_creativity : creativity -> float
 val reasoning_effort : reasoning -> string
 val anthropic_thinking_budget : reasoning -> int option

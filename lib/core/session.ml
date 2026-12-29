@@ -324,7 +324,7 @@ struct
     let options = merged_options session options in
     let model = Option.value options.model ~default:session.session_model in
     let context = { Tool.model; provider = Provider.id } in
-    let max_tool_iterations = 8 in
+    let max_tool_iterations = options.max_tool_iterations in
     let rec loop iteration messages accumulated =
       if iteration > max_tool_iterations then
         Error

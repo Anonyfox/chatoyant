@@ -129,6 +129,27 @@ module Fake_shortcuts =
 module Fake_tool_session =
   Chatoyant.Core.Session.Make (Fake_tool_provider) (Fake_clock)
 
+(* asks for its tool in every round until it has [rounds] results *)
+let rounds = ref 0
+
+module Fake_long_session =
+  Chatoyant.Core.Session.Make
+    (struct
+      let id = Fake_tool_provider.id
+
+      let generate messages options =
+        let results =
+          List.filter
+            (fun (message : Chatoyant.Provider.Provider.message) ->
+              message.role = Chatoyant.Provider.Provider.Tool)
+            messages
+        in
+        if List.length results >= !rounds then
+          Fake_tool_provider.generate messages options
+        else Fake_tool_provider.generate [] options
+    end)
+    (Fake_clock)
+
 module Fake_anthropic_http = struct
   type multipart_part = {
     name : string;
@@ -299,6 +320,14 @@ let () =
                [ ("b", Chatoyant.Runtime.Json.Float 2.0) ]);
       }
   in
+  let kept =
+    Chatoyant.Core.Options.(
+      merge
+        { default with timeout_ms = Some 5; retries = 1 }
+        { default with timeout_ms = None })
+  in
+  if kept.timeout_ms <> Some 5 || kept.retries <> 1 then
+    failwith "option merge replaced what the call did not set";
   if merged_options.top_p <> Some 0.9 || merged_options.stop <> [ "END" ] then
     failwith "option merge lost scalar fields";
   let merged_extra =
@@ -441,6 +470,32 @@ let () =
       } ->
           assert_contains "\"ok\":true" content
       | _ -> failwith "tool result message was not recorded"));
+  let long_run ?defaults ?options needed =
+    rounds := needed;
+    let session =
+      Fake_long_session.create ~model:"gpt-4o" ?defaults ()
+      |> Fake_long_session.user "What is the weather?"
+      |> Fake_long_session.add_tool weather_tool
+    in
+    match Fake_long_session.generate_with_result ?options session with
+    | Ok result -> string_of_int result.iterations
+    | Error error -> Chatoyant.Error.provider error
+  in
+  let at_most max_tool_iterations =
+    { Chatoyant.Core.Options.default with max_tool_iterations }
+  in
+  assert_equal_string "13" (long_run 12);
+  assert_equal_string "50" (long_run 49);
+  assert_contains "exceeded after 50 turns" (long_run 50);
+  assert_contains "exceeded after 3 turns" (long_run ~options:(at_most 3) 12);
+  assert_contains "exceeded after 3 turns" (long_run ~defaults:(at_most 3) 12);
+  (* options that set something else leave the limit of the session alone *)
+  assert_contains "exceeded after 3 turns"
+    (long_run ~defaults:(at_most 3)
+       ~options:{ Chatoyant.Core.Options.default with temperature = Some 0.5 }
+       12);
+  assert_equal_string "13"
+    (long_run ~defaults:(at_most 3) ~options:(at_most 20) 12);
   let message_json =
     Chatoyant.Core.Message.to_json
       ( Chatoyant.Core.Message.assistant "Use a tool" |> fun message ->

@@ -72,16 +72,26 @@ let merge_extra left right =
   | Some _, None -> left
   | None, None -> None
 
+(* These fields have a value in [default], so one that still has it was not set
+   by whoever made the overrides. *)
+let unless_built_in built_in right left =
+  if right = built_in then left else right
+
+let first_set built_in right left =
+  first_some (unless_built_in built_in right None) left
+
 let merge defaults overrides =
   {
     provider = first_some overrides.provider defaults.provider;
     model = first_some overrides.model defaults.model;
-    timeout_ms = first_some overrides.timeout_ms defaults.timeout_ms;
+    timeout_ms =
+      first_set default.timeout_ms overrides.timeout_ms defaults.timeout_ms;
     local_base_url = first_some overrides.local_base_url defaults.local_base_url;
     local_api_key = first_some overrides.local_api_key defaults.local_api_key;
     local_timeout_ms =
-      first_some overrides.local_timeout_ms defaults.local_timeout_ms;
-    retries = overrides.retries;
+      first_set default.local_timeout_ms overrides.local_timeout_ms
+        defaults.local_timeout_ms;
+    retries = unless_built_in default.retries overrides.retries defaults.retries;
     temperature = first_some overrides.temperature defaults.temperature;
     creativity = first_some overrides.creativity defaults.creativity;
     max_tokens = first_some overrides.max_tokens defaults.max_tokens;
@@ -95,9 +105,12 @@ let merge defaults overrides =
     web_search = first_some overrides.web_search defaults.web_search;
     thinking_budget =
       first_some overrides.thinking_budget defaults.thinking_budget;
-    max_tool_iterations = overrides.max_tool_iterations;
+    max_tool_iterations =
+      unless_built_in default.max_tool_iterations overrides.max_tool_iterations
+        defaults.max_tool_iterations;
     tool_timeout_ms =
-      first_some overrides.tool_timeout_ms defaults.tool_timeout_ms;
+      first_set default.tool_timeout_ms overrides.tool_timeout_ms
+        defaults.tool_timeout_ms;
     extra = merge_extra defaults.extra overrides.extra;
   }
 
