@@ -94,6 +94,10 @@ module type CHAT = sig
   val generate : message list -> options -> (generation, error) result
 end
 
+val timeout_ms : options -> configured:int option -> int option
+(** The timeout of a request: the one of the call, or else the one that the
+    provider was made with. *)
+
 val string_of_id : id -> string
 val id_of_string : string -> id option
 val error_to_string : error -> string

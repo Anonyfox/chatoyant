@@ -156,6 +156,67 @@ module Http = struct
       value;
     Buffer.contents buffer
 
+  (* How often a request may be sent again. Only what a chat sends to its
+     provider carries it; a request of anybody else is sent once. *)
+  let retries : int Eio.Fiber.key = Eio.Fiber.create_key ()
+
+  let header name response =
+    List.find_map
+      (fun (key, value) ->
+        if lower_ascii key = name then Some (String.trim value) else None)
+      response.headers
+
+  let may_pass = function
+    | Error (Network _ | Timeout _) -> true
+    | Error (Invalid_response _) -> false
+    | Ok response -> (
+        match header "x-should-retry" response with
+        | Some "true" -> true
+        | Some "false" -> false
+        | _ -> (
+            match response.status with
+            | 408 | 409 | 429 -> true
+            | status -> status >= 500))
+
+  let longest_wait = 60.
+
+  (* What the server asks for, or else half a second, doubled each time up to
+     eight, and a little less by chance so that clients do not come back
+     together. *)
+  let wait_before ~sent ~chance result =
+    let asked =
+      match result with
+      | Error _ -> None
+      | Ok response -> (
+          let seconds name =
+            Option.bind (header name response) float_of_string_opt
+          in
+          match seconds "retry-after-ms" with
+          | Some ms -> Some (ms /. 1000.)
+          | None -> seconds "retry-after")
+    in
+    match asked with
+    | Some seconds when seconds > longest_wait -> None
+    | Some seconds when seconds >= 0. -> Some seconds
+    | _ ->
+        let full = Float.min 8. (0.5 *. (2. ** float_of_int (sent - 1))) in
+        Some (full *. (1. -. (0.25 *. chance)))
+
+  let with_retries ~clock send request =
+    let allowed = Option.value (Eio.Fiber.get retries) ~default:0 in
+    let rec attempt sent =
+      let result = send request in
+      if sent > allowed || not (may_pass result) then result
+      else
+        let chance, _ = Float.modf (Eio.Time.now clock *. 1000.) in
+        match wait_before ~sent ~chance result with
+        | None -> result
+        | Some seconds ->
+            Eio.Time.sleep clock seconds;
+            attempt (sent + 1)
+    in
+    attempt 1
+
   let make ?(https = System) ?(max_response_size = default_max_response_size)
       ~net ~clock () =
     Mirage_crypto_rng_unix.use_default ();
@@ -294,6 +355,8 @@ module Http = struct
                   perform request)
             with Eio.Time.Timeout -> Error (Timeout timeout_ms))
         | _ -> perform request
+
+      let send request = with_retries ~clock send request
     end : EFFECT)
 
   let send ?https ?max_response_size ~net ~clock request =
@@ -729,13 +792,36 @@ module Openai_defaults = Chatoyant_provider.Openai.Make_client (Noop_http)
 module Anthropic_defaults = Chatoyant_provider.Anthropic.Make_client (Noop_http)
 module Xai_defaults = Chatoyant_provider.Xai.Make_client (Noop_http)
 
+module Limits = struct
+  let make ~clock =
+    (module struct
+      let with_retries count request =
+        Eio.Fiber.with_binding Http.retries count request
+
+      let with_timeout timeout_ms work =
+        if timeout_ms <= 0 then Some (work ())
+        else
+          Eio.Fiber.first
+            (fun () -> Some (work ()))
+            (fun () ->
+              Eio.Time.sleep clock (float_of_int timeout_ms /. 1000.);
+              None)
+    end : Chatoyant_runtime.Effect.LIMITS)
+end
+
 module Provider = struct
+  let default_timeout_ms = Chatoyant_core.Options.default_timeout_ms
+
+  let default_local_timeout_ms =
+    Option.value Chatoyant_core.Options.default.local_timeout_ms
+      ~default:default_timeout_ms
+
   let http ?https ?max_response_size ~net ~clock () =
     Http.make ?https ?max_response_size ~net ~clock ()
 
   let openai ?https ?max_response_size
-      ?(base_url = Openai_defaults.default_base_url) ?timeout_ms ~net ~clock
-      ~api_key () =
+      ?(base_url = Openai_defaults.default_base_url)
+      ?(timeout_ms = default_timeout_ms) ~net ~clock ~api_key () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Openai.Make_provider
@@ -743,14 +829,14 @@ module Provider = struct
         (struct
           let api_key = api_key
           let base_url = base_url
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
 
   let anthropic ?https ?max_response_size
-      ?(base_url = Anthropic_defaults.default_base_url) ?timeout_ms
-      ?(anthropic_version = "2023-06-01") ?(beta_headers = []) ~net ~clock
-      ~api_key () =
+      ?(base_url = Anthropic_defaults.default_base_url)
+      ?(timeout_ms = default_timeout_ms) ?(anthropic_version = "2023-06-01")
+      ?(beta_headers = []) ~net ~clock ~api_key () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Anthropic.Make_provider_with_version
@@ -758,14 +844,14 @@ module Provider = struct
         (struct
           let api_key = api_key
           let base_url = base_url
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
           let beta_headers = beta_headers
           let anthropic_version = anthropic_version
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
 
   let xai ?https ?max_response_size ?(base_url = Xai_defaults.default_base_url)
-      ?timeout_ms ~net ~clock ~api_key () =
+      ?(timeout_ms = default_timeout_ms) ~net ~clock ~api_key () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Xai.Make_provider
@@ -773,13 +859,13 @@ module Provider = struct
         (struct
           let api_key = api_key
           let base_url = base_url
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
 
   let meta ?https ?max_response_size
-      ?(base_url = Chatoyant_provider.Meta.default_base_url) ?timeout_ms ~net
-      ~clock ~api_key () =
+      ?(base_url = Chatoyant_provider.Meta.default_base_url)
+      ?(timeout_ms = default_timeout_ms) ~net ~clock ~api_key () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Meta.Make_provider
@@ -787,27 +873,28 @@ module Provider = struct
         (struct
           let api_key = api_key
           let base_url = base_url
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
 
-  let openrouter ?https ?max_response_size ?timeout_ms ?http_referer ?title
-      ?(headers = []) ~net ~clock ~api_key () =
+  let openrouter ?https ?max_response_size ?(timeout_ms = default_timeout_ms)
+      ?http_referer ?title ?(headers = []) ~net ~clock ~api_key () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Openrouter.Make_provider
         (Http)
         (struct
           let api_key = api_key
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
           let http_referer = http_referer
           let title = title
           let headers = headers
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
 
-  let local ?https ?max_response_size ?api_key ?timeout_ms ?(headers = []) ~net
-      ~clock ~base_url () =
+  let local ?https ?max_response_size ?api_key
+      ?(timeout_ms = default_local_timeout_ms) ?(headers = []) ~net ~clock
+      ~base_url () =
     let module Http = (val http ?https ?max_response_size ~net ~clock ()) in
     let module Provider =
       Chatoyant_provider.Local.Make_provider
@@ -815,7 +902,7 @@ module Provider = struct
         (struct
           let base_url = base_url
           let api_key = api_key
-          let timeout_ms = timeout_ms
+          let timeout_ms = Some timeout_ms
           let headers = headers
         end) in
     (module Provider : Chatoyant_provider.Provider.CHAT)
@@ -1002,7 +1089,10 @@ module Chat = struct
   let with_provider ?model ?defaults ~clock provider =
     let module Provider = (val provider : Chatoyant_provider.Provider.CHAT) in
     let module Clock = (val Clock.make ~clock) in
-    let module Session_impl = Chatoyant_core.Session.Make (Provider) (Clock) in
+    let module Limits = (val Limits.make ~clock) in
+    let module Session_impl =
+      Chatoyant_core.Session.Make_with_limits (Provider) (Clock) (Limits)
+    in
     let module Session = struct
       type t = Chatoyant_core.Session.t
 
@@ -1388,6 +1478,9 @@ module Generate = struct
       chat =
     let module Provider = (val provider : Chatoyant_provider.Provider.CHAT) in
     let module Clock = (val Clock.make ~clock) in
-    let module Generator = Chatoyant_core.Generator.Make (Provider) (Clock) in
+    let module Limits = (val Limits.make ~clock) in
+    let module Generator =
+      Chatoyant_core.Generator.Make_with_limits (Provider) (Clock) (Limits)
+    in
     Generator.generate ~options chat
 end

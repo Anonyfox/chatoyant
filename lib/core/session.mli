@@ -5,9 +5,11 @@
 
 type t
 
-module Make
+(** A session that keeps every one of its options. *)
+module Make_with_limits
     (Provider : Chatoyant_provider.Provider.CHAT)
-    (Clock : Chatoyant_runtime.Effect.CLOCK) : sig
+    (Clock : Chatoyant_runtime.Effect.CLOCK)
+    (Limits : Chatoyant_runtime.Effect.LIMITS) : sig
   val create : ?model:string -> ?defaults:Options.t -> unit -> t
   val model : t -> string
   val set_model : string -> t -> t
@@ -44,3 +46,11 @@ module Make
   val clone : t -> t
   val fork : t -> t
 end
+
+(** The same without anything that waits: [retries] and [tool_timeout_ms] have
+    no effect. *)
+module Make
+    (Provider : Chatoyant_provider.Provider.CHAT)
+    (Clock : Chatoyant_runtime.Effect.CLOCK) :
+    module type of
+      Make_with_limits (Provider) (Clock) (Chatoyant_runtime.Effect.Unlimited)

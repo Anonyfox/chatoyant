@@ -389,7 +389,10 @@ export interface GenerationOptions {
   frequency_penalty?: number;
   presencePenalty?: number;
   presence_penalty?: number;
+  /** Milliseconds one request may take. For a stream: until the answer begins. */
   timeout?: number;
+  /** How often a request is sent again after a lost connection, a timeout, or HTTP 408, 409, 429, or 5xx. Defaults to 3. */
+  retries?: number;
   /**
    * Alias for `maxToolIterations`, retained for compatibility with the
    * original JavaScript package.

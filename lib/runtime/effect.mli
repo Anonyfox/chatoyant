@@ -13,6 +13,20 @@ module type CLOCK = sig
   val now_ms : unit -> int
 end
 
+module type LIMITS = sig
+  val with_retries : int -> (unit -> 'a) -> 'a
+  (** [with_retries count request] runs [request]. HTTP requests that it sends
+      are sent again up to [count] times when they fail in a way that may pass:
+      no connection, a timeout, or a server that is busy or broken. *)
+
+  val with_timeout : int -> (unit -> 'a) -> 'a option
+  (** [with_timeout ms work] is [None] when [work] took longer than [ms]
+      milliseconds. A number that is not positive sets no limit. *)
+end
+
+module Unlimited : LIMITS
+(** For runtimes that cannot wait: nothing is repeated, nothing is cut off. *)
+
 module type HTTP = sig
   type multipart_part = {
     name : string;

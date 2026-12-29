@@ -1,7 +1,17 @@
-module Make_with_raw
+module Make_with_limits
     (Provider : Chatoyant_provider.Provider.CHAT)
-    (Clock : Chatoyant_runtime.Effect.CLOCK) =
+    (Clock : Chatoyant_runtime.Effect.CLOCK)
+    (Limits : Chatoyant_runtime.Effect.LIMITS) =
 struct
+  (* A value that is still the built-in one was not set by anybody, and must not
+     win over the timeout that the provider was made with. *)
+  let timeout_ms (options : Options.t) =
+    let set built_in value = if value = built_in then None else value in
+    match (Provider.id, set Options.default.timeout_ms options.timeout_ms) with
+    | Chatoyant_provider.Provider.Local, None ->
+        set Options.default.local_timeout_ms options.local_timeout_ms
+    | _, timeout_ms -> timeout_ms
+
   let provider_options (options : Options.t) chat =
     let reasoning_effort =
       Option.map Options.reasoning_effort options.reasoning
@@ -27,7 +37,7 @@ struct
       web_search = options.web_search;
       thinking_budget;
       reasoning_effort;
-      timeout_ms = options.timeout_ms;
+      timeout_ms = timeout_ms options;
       tools = List.map Tool.to_provider_definition (Chat.tools chat);
       tool_choice = None;
       extra = options.extra;
@@ -74,7 +84,10 @@ struct
           }
     in
     Chatoyant_tokens.Lifecycle.warn_once provider_options.model;
-    match Provider.generate provider_messages provider_options with
+    match
+      Limits.with_retries options.retries (fun () ->
+          Provider.generate provider_messages provider_options)
+    with
     | Error error -> Error error
     | Ok generation ->
         let finished = Clock.now_ms () in
@@ -112,6 +125,11 @@ struct
     | Error _ as error -> error
     | Ok (result, _) -> Ok result
 end
+
+module Make_with_raw
+    (Provider : Chatoyant_provider.Provider.CHAT)
+    (Clock : Chatoyant_runtime.Effect.CLOCK) =
+  Make_with_limits (Provider) (Clock) (Chatoyant_runtime.Effect.Unlimited)
 
 module Make
     (Provider : Chatoyant_provider.Provider.CHAT)

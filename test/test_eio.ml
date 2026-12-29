@@ -252,10 +252,125 @@ let test_top_level_shortcuts env =
   if not !saw_text then failwith "text shortcut did not hit test provider";
   if not !saw_data then failwith "data shortcut did not hit test provider"
 
+let json = [ ("content-type", "application/json") ]
+
+let chat_at ?timeout_ms ?defaults env base_url =
+  Chatoyant.Chat.openai ~https:Chatoyant.Http.Disabled ?timeout_ms ?defaults env
+    ~api_key:"test-key" ~base_url ~model:"gpt-4o-mini" ()
+
+(* How often the server was asked, and what came of it. *)
+let ask_a_server ?timeout_ms ?defaults ?options env answer =
+  let asked = ref 0 in
+  let result = ref (Ok "") in
+  with_server env
+    (fun _ _ ->
+      incr asked;
+      answer !asked)
+    (fun base_url ->
+      result :=
+        chat_at ?timeout_ms ?defaults env base_url
+        |> Chatoyant.Chat.ask_text ?options "Hello");
+  (!asked, !result)
+
+let assert_failed needle = function
+  | Ok text -> failwith ("expected a failure, got " ^ text)
+  | Error error -> assert_contains needle (Chatoyant.Error.provider error)
+
+let test_retries env =
+  let options = Chatoyant.Core.Options.default in
+  let busy = (503, ("retry-after-ms", "1") :: json, "{}") in
+  let ok = (200, json, openai_response) in
+  let asked, result =
+    ask_a_server env (fun asked -> if asked < 4 then busy else ok)
+  in
+  assert_equal_int 4 asked;
+  if result <> Ok "Eio provider ok" then failwith "expected the fourth answer";
+  let asked, result = ask_a_server env (fun _ -> busy) in
+  assert_equal_int 4 asked;
+  assert_failed "" result;
+  let once = { options with retries = 0 } in
+  let asked, _ = ask_a_server ~options:once env (fun _ -> busy) in
+  assert_equal_int 1 asked;
+  let asked, _ = ask_a_server ~defaults:once env (fun _ -> busy) in
+  assert_equal_int 1 asked;
+  List.iter
+    (fun answer ->
+      let asked, _ = ask_a_server env (fun _ -> answer) in
+      assert_equal_int 1 asked)
+    [
+      (400, json, "{}");
+      (429, ("x-should-retry", "false") :: json, "{}");
+      (429, ("retry-after", "3600") :: json, "{}");
+    ];
+  (* a request that is not a chat's is sent once *)
+  let asked = ref 0 in
+  with_server env
+    (fun _ _ ->
+      incr asked;
+      busy)
+    (fun url ->
+      ignore
+        (Chatoyant.Http.get ~https:Chatoyant.Http.Disabled ~net:env#net
+           ~clock:env#clock url));
+  assert_equal_int 1 !asked
+
+let test_timeouts env =
+  let options = { Chatoyant.Core.Options.default with retries = 0 } in
+  let slow _ =
+    Eio.Time.sleep env#clock 0.3;
+    (200, json, openai_response)
+  in
+  let quick = { options with timeout_ms = Some 40 } in
+  let _, result = ask_a_server ~options:quick env slow in
+  assert_failed "timed out after 40ms" result;
+  let _, result = ask_a_server ~defaults:quick env slow in
+  assert_failed "timed out after 40ms" result;
+  let _, result = ask_a_server ~timeout_ms:50 ~options env slow in
+  assert_failed "timed out after 50ms" result;
+  let patient = { options with timeout_ms = Some 5_000 } in
+  let _, result = ask_a_server ~timeout_ms:50 ~options:patient env slow in
+  if result <> Ok "Eio provider ok" then
+    failwith "the timeout of the call must win over the one of the client"
+
+let test_tool_timeout env =
+  let call =
+    "{\"id\":\"r\",\"object\":\"response\",\"model\":\"gpt-4o-mini\",\"status\":\"completed\",\"output\":[{\"type\":\"function_call\",\"call_id\":\"c1\",\"name\":\"dawdle\",\"arguments\":\"{}\"}]}"
+  in
+  let told = ref "" in
+  let finished = ref false in
+  let dawdle =
+    Chatoyant.Core.Tool.create ~name:"dawdle" ~description:"Takes its time"
+      ~parameters:(Chatoyant.Schema.Schema.object_ []) (fun _ _ ->
+        Eio.Time.sleep env#clock 0.3;
+        finished := true;
+        Ok Chatoyant.Runtime.Json.Null)
+  in
+  with_server env
+    (fun _ body ->
+      if contains_substring "function_call_output" body then (
+        told := body;
+        (200, json, openai_response))
+      else (200, json, call))
+    (fun base_url ->
+      let defaults =
+        { Chatoyant.Core.Options.default with tool_timeout_ms = Some 40 }
+      in
+      match
+        chat_at ~defaults env base_url
+        |> Chatoyant.Chat.ask_text ~tools:[ dawdle ] "Hello"
+      with
+      | Ok _ -> ()
+      | Error error -> failwith (Chatoyant.Error.provider error));
+  assert_contains "Tool dawdle timed out after 40ms" !told;
+  if !finished then failwith "the tool was not cancelled"
+
 let () =
   Eio_main.run @@ fun env ->
   test_http_json env;
   test_http_multipart env;
   test_http_get_json env;
   test_provider_generate env;
-  test_top_level_shortcuts env
+  test_top_level_shortcuts env;
+  test_retries env;
+  test_timeouts env;
+  test_tool_timeout env

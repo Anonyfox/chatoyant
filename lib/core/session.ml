@@ -111,11 +111,12 @@ let options_of_json json =
     extra = field "extra" json;
   }
 
-module Make
+module Make_with_limits
     (Provider : Chatoyant_provider.Provider.CHAT)
-    (Clock : Chatoyant_runtime.Effect.CLOCK) =
+    (Clock : Chatoyant_runtime.Effect.CLOCK)
+    (Limits : Chatoyant_runtime.Effect.LIMITS) =
 struct
-  module Generator = Generator.Make_with_raw (Provider) (Clock)
+  module Generator = Generator.Make_with_limits (Provider) (Clock) (Limits)
 
   let create ?(model = "gpt-4o") ?(defaults = Options.default) () =
     {
@@ -271,12 +272,29 @@ struct
       error = Some ("Unknown tool: " ^ call.name);
     }
 
-  let execute_tool_call context tools
+  let execute_tool_call ~timeout_ms context tools
       (call : Chatoyant_provider.Provider.tool_call) =
     match List.find_opt (fun tool -> Tool.name tool = call.name) tools with
     | None -> unknown_tool_result call
-    | Some tool ->
-        Tool.execute_call context (provider_call_to_tool_call call) tool
+    | Some tool -> (
+        let execute () =
+          Tool.execute_call context (provider_call_to_tool_call call) tool
+        in
+        match timeout_ms with
+        | None -> execute ()
+        | Some timeout_ms -> (
+            match Limits.with_timeout timeout_ms execute with
+            | Some result -> result
+            | None ->
+                {
+                  Tool.id = call.id;
+                  ok = false;
+                  value = None;
+                  error =
+                    Some
+                      (Printf.sprintf "Tool %s timed out after %dms" call.name
+                         timeout_ms);
+                }))
 
   let message_of_tool_result (result : Tool.result) =
     let content =
@@ -356,7 +374,9 @@ struct
             else
               let tool_messages =
                 result.tool_calls
-                |> List.map (execute_tool_call context session.session_tools)
+                |> List.map
+                     (execute_tool_call ~timeout_ms:options.tool_timeout_ms
+                        context session.session_tools)
                 |> List.map message_of_tool_result
               in
               loop (iteration + 1) (messages @ tool_messages) (Some accumulated)
@@ -479,3 +499,8 @@ struct
       session_last_result = None;
     }
 end
+
+module Make
+    (Provider : Chatoyant_provider.Provider.CHAT)
+    (Clock : Chatoyant_runtime.Effect.CLOCK) =
+  Make_with_limits (Provider) (Clock) (Chatoyant_runtime.Effect.Unlimited)

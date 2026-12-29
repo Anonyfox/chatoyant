@@ -1,5 +1,5 @@
 # Undocumented public declarations and class/interface members.
-# Maximum: 628
+# Maximum: 627
 AnthropicClient.chat #1
 AnthropicClient.chatSimple #1
 AnthropicClient.config #1
@@ -198,7 +198,6 @@ GenerationOptions.system #1
 GenerationOptions.temperature #1
 GenerationOptions.thinkingBudget #1
 GenerationOptions.thinking_budget #1
-GenerationOptions.timeout #1
 GenerationOptions.title #1
 GenerationOptions.toolChoice #1
 GenerationOptions.toolTimeout #1

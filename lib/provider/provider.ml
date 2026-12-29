@@ -78,6 +78,9 @@ module type CHAT = sig
   val generate : message list -> options -> (generation, error) result
 end
 
+let timeout_ms (options : options) ~configured =
+  match options.timeout_ms with Some _ as set -> set | None -> configured
+
 let string_of_id = function
   | Openai -> "openai"
   | Anthropic -> "anthropic"

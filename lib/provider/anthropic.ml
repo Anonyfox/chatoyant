@@ -1589,7 +1589,7 @@ struct
       {
         Client.api_key = Config.api_key;
         base_url = Config.base_url;
-        timeout_ms = Config.timeout_ms;
+        timeout_ms = Provider.timeout_ms options ~configured:Config.timeout_ms;
         beta_headers = Config.beta_headers;
       }
     in

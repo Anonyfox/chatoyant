@@ -322,3 +322,66 @@ describe("Responses and SSE results", () => {
     assert.equal(result.content, "");
   });
 });
+
+describe("retries and timeouts", () => {
+  const answer = () =>
+    new Response(JSON.stringify({ output: [{ type: "message", content: [{ type: "output_text", text: "done" }] }], choices: [{ message: { content: "done" } }] }), { status: 200 });
+  const busy = (headers = {}) => new Response("{}", { status: 503, headers: { "retry-after-ms": "1", ...headers } });
+
+  async function asking(respond, options = {}, run = (chat) => chat.generate(options)) {
+    const original = globalThis.fetch;
+    let asked = 0;
+    globalThis.fetch = async (_url, init) => respond(++asked, init);
+    try {
+      const chat = new Chat({ model: "gpt-4o-mini", apiKey: "test-key" });
+      chat.user("Hello");
+      const result = await run(chat).then((text) => ({ text }), (error) => ({ error }));
+      return { asked, ...result };
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+
+  it("asks a busy server again, three times unless told otherwise", async () => {
+    assert.deepEqual(await asking((asked) => (asked < 4 ? busy() : answer())), { asked: 4, text: "done" });
+    const given_up = await asking(() => busy());
+    assert.equal(given_up.asked, 4);
+    assert.equal(given_up.error.status, 503);
+    assert.equal((await asking(() => busy(), { retries: 0 })).asked, 1);
+  });
+
+  it("asks again after a lost connection", async () => {
+    const lost = await asking((asked) => {
+      if (asked === 1) throw new TypeError("fetch failed");
+      return answer();
+    });
+    assert.deepEqual(lost, { asked: 2, text: "done" });
+  });
+
+  it("does not repeat what cannot pass", async () => {
+    assert.equal((await asking(() => new Response("{}", { status: 400 }))).asked, 1);
+    assert.equal((await asking(() => busy({ "x-should-retry": "false" }))).asked, 1);
+    assert.equal((await asking(() => busy({ "retry-after-ms": "3600000" }))).asked, 1);
+  });
+
+  it("gives every try its timeout", async () => {
+    const never = (_asked, init) =>
+      new Promise((_resolve, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason)));
+    const late = await asking(never, { timeout: 20, retries: 0 });
+    assert.equal(late.asked, 1);
+    assert.equal(late.error.name, "AbortError");
+  });
+
+  it("asks again for a stream that has not begun", async () => {
+    const streamed = await asking(
+      (asked) => (asked === 1 ? busy() : sseResponse('data: {"choices":[{"delta":{"content":"done"}}]}\n\n', "data: [DONE]\n\n")),
+      {},
+      async (chat) => {
+        let text = "";
+        for await (const part of chat.stream()) text += part;
+        return text;
+      },
+    );
+    assert.deepEqual(streamed, { asked: 2, text: "done" });
+  });
+});

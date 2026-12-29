@@ -2934,24 +2934,51 @@ class Chat {
     });
   }
 
-  async _fetchJson(url, init, timeoutMs, provider) {
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    let timer;
-    if (controller && timeoutMs) {
-      timer = setTimeout(() => controller.abort(), timeoutMs);
-    }
-    try {
-      const response = await fetch(url, { ...init, signal: controller?.signal });
-      const text = await response.text();
-      let json;
-      try { json = text ? JSON.parse(text) : {}; } catch (_) { json = { raw: text }; }
-      if (!response.ok) {
-        throw ProviderError.fromHttp(provider, response.status, json?.raw !== undefined ? text : json);
+  // Sends a request and hands the response to `read`. A lost connection, a
+  // timeout, or a server that is busy or broken gets up to `retries` more tries.
+  async _request(url, init, options, provider, read) {
+    const timeoutMs = this._timeoutFor(provider, options);
+    const retries = options.retries ?? DEFAULT_RETRIES;
+    for (let sent = 1; ; sent++) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller && timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : undefined;
+      let response;
+      let failure;
+      try {
+        response = await fetch(url, { ...init, signal: controller?.signal });
+        if (response.ok) return await read(response);
+        failure = ProviderError.fromHttp(provider, response.status, await response.text());
+      } catch (error) {
+        failure = error;
+      } finally {
+        clearTimeout(timer);
       }
-      return json;
-    } finally {
-      if (timer) clearTimeout(timer);
+      const wait = sent <= retries ? this._waitBeforeRetry(sent, response) : undefined;
+      if (wait === undefined) throw failure;
+      await new Promise((resolve) => setTimeout(resolve, wait));
     }
+  }
+
+  // Milliseconds to wait, or undefined when another try is of no use.
+  _waitBeforeRetry(sent, response) {
+    const header = (name) => response?.headers?.get?.(name) ?? undefined;
+    if (response && !response.ok) {
+      const asked = header("x-should-retry");
+      const status = response.status;
+      const passes = status === 408 || status === 409 || status === 429 || status >= 500;
+      if (asked === "false" || (asked !== "true" && !passes)) return undefined;
+      const wait = Number.parseFloat(header("retry-after-ms")) || Number.parseFloat(header("retry-after")) * 1000;
+      if (wait > 60000) return undefined;
+      if (wait >= 0) return wait;
+    }
+    return Math.min(8000, 500 * 2 ** (sent - 1)) * (1 - 0.25 * Math.random());
+  }
+
+  async _fetchJson(url, init, options, provider) {
+    return this._request(url, init, options, provider, async (response) => {
+      const text = await response.text();
+      try { return text ? JSON.parse(text) : {}; } catch (_) { return { raw: text }; }
+    });
   }
 
   async _generateWithToolLoop(options = {}) {
@@ -3142,7 +3169,7 @@ class Chat {
       method: "POST",
       headers,
       body: encode_model_request(body),
-    }, this._timeoutFor(provider, options), provider);
+    }, options, provider);
     const output = json.output || [];
     const parts = output
       .filter((item) => item.type === "message")
@@ -3241,7 +3268,7 @@ class Chat {
       method: "POST",
       headers,
       body: encode_model_request(body),
-    }, this._timeoutFor(provider, options), provider);
+    }, options, provider);
     const choice = json.choices?.[0] || {};
     const message = choice.message || {};
     const usage = this._usageFromOpenAI(json.usage || {}, provider);
@@ -3298,14 +3325,11 @@ class Chat {
       body.search_parameters = options.searchParameters || options.search_parameters || {};
     }
     if (options.extra && typeof options.extra === "object") Object.assign(body, options.extra);
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const response = await this._request(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers,
       body: encode_model_request(body),
-    });
-    if (!response.ok) {
-      throw ProviderError.fromHttp(provider, response.status, await response.text());
-    }
+    }, options, provider, (answer) => answer);
     yield* this._parseSse(response, (json) => {
       const choice = json.choices?.[0];
       return choice?.delta?.content || "";
@@ -3343,7 +3367,7 @@ class Chat {
         ...this._anthropicBetaHeaders(messages),
       },
       body: encode_model_request(body),
-    }, this._timeoutFor("anthropic", options), "anthropic");
+    }, options, "anthropic");
     const blocks = json.content || [];
     const text = blocks.filter((block) => block.type === "text").map((block) => block.text || "").join("");
     const toolCalls = blocks.filter((block) => block.type === "tool_use").map((block) => ({
@@ -3393,7 +3417,7 @@ class Chat {
     const effort = this._anthropicEffort(model, options.reasoning);
     if (effort) body.output_config = { effort };
     if (options.extra && typeof options.extra === "object") Object.assign(body, options.extra);
-    const response = await fetch(`${this._baseUrl("anthropic", options)}/messages`, {
+    const response = await this._request(`${this._baseUrl("anthropic", options)}/messages`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -3402,10 +3426,7 @@ class Chat {
         ...this._anthropicBetaHeaders(messages),
       },
       body: encode_model_request(body),
-    });
-    if (!response.ok) {
-      throw ProviderError.fromHttp("anthropic", response.status, await response.text());
-    }
+    }, options, "anthropic", (answer) => answer);
     const blocks = [];
     const inputFragments = new Map();
     let responseModel = model;

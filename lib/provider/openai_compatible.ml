@@ -444,7 +444,14 @@ struct
         chat_extra = extra_fields options;
       }
     in
-    match Client.create_chat Config.config request with
+    let config =
+      {
+        Config.config with
+        timeout_ms =
+          Provider.timeout_ms options ~configured:Config.config.timeout_ms;
+      }
+    in
+    match Client.create_chat config request with
     | Ok response ->
         Ok (generation_of_chat_response_for_config Config.config response)
     | Error error -> Error (Provider.Runtime_error error.error_message)

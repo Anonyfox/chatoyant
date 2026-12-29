@@ -8,10 +8,15 @@ type t = {
   provider : Chatoyant_provider.Provider.id option;
   model : string option;
   timeout_ms : int option;
+      (** How long one request may take. It wins over the timeout the client was
+          made with; [Some 0] waits for as long as it takes. *)
   retries : int;
+      (** How often a request is sent again after a lost connection, a timeout,
+          or a server that is busy or broken (408, 409, 429, 5xx). *)
   local_base_url : string option;
   local_api_key : string option;
   local_timeout_ms : int option;
+      (** [timeout_ms] for a local provider, when that is not set. *)
   temperature : float option;
   creativity : creativity option;
   max_tokens : int option;
@@ -24,6 +29,8 @@ type t = {
   thinking_budget : int option;
   max_tool_iterations : int;
   tool_timeout_ms : int option;
+      (** How long one tool may run. A tool that takes longer is cancelled where
+          it waits, and the model is told. *)
   extra : Chatoyant_runtime.Json.t option;
 }
 

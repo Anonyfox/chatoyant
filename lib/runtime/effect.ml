@@ -6,6 +6,16 @@ module type CLOCK = sig
   val now_ms : unit -> int
 end
 
+module type LIMITS = sig
+  val with_retries : int -> (unit -> 'a) -> 'a
+  val with_timeout : int -> (unit -> 'a) -> 'a option
+end
+
+module Unlimited = struct
+  let with_retries _ request = request ()
+  let with_timeout _ work = Some (work ())
+end
+
 module type HTTP = sig
   type multipart_part = {
     name : string;

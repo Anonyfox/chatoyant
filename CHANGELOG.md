@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- JavaScript generation options now include `retries`.
+- `Session.Make_with_limits` and `Generator.Make_with_limits` take a runtime that can wait. `Make` still works with any clock, without retries and tool timeouts.
+
+### Changed
+
+- Requests of a chat are now sent again after a lost connection, a timeout, or HTTP 408, 409, 429, or 5xx, in OCaml and in JavaScript. `retries` was documented with a default of 3 but had no effect. `Retry-After` and `x-should-retry` are honored. Set `retries` to 0 for a single try.
+- OCaml chats now use the documented timeouts of 120 seconds per request (60 for local providers) and 10 seconds per tool. They waited without limit before. `Some 0` still waits without limit.
+- A custom OCaml `CHAT` provider now receives `timeout_ms = None` when nobody set a timeout.
+
+### Fixed
+
+- OCaml chats now apply `Options.timeout_ms`, `local_timeout_ms`, `tool_timeout_ms`, and the `timeout_ms` argument of `ask` and `generate`. A timeout set for the call wins over the one of the client.
+- JavaScript streams now apply `timeout` until the answer begins.
+
 ## 0.19.8 — 2026-12-29
 ### Fixed
 
