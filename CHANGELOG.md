@@ -4,8 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
+## 0.19.8 — 2026-12-29
 ### Fixed
 
 - OCaml tool loops now use `Options.max_tool_iterations`. They always stopped after 8 rounds before; the documented default of 50 now applies.
