@@ -698,8 +698,17 @@ export function calculateBatchCost(
 ): CostResult;
 /** Multiply image count by the model price per image; return zero if unavailable. */
 export function calculateImageCost(params: { model: string; count: number }): number;
-/** Multiply duration by the model price per second; return zero if unavailable. */
-export function calculateVideoCost(params: { model: string; durationSeconds: number }): number;
+/**
+ * Video cost in USD, or zero without a video rate. For Muse Video 2, use the
+ * job's generated seconds and the total input seconds for edits or continuations.
+ */
+export function calculateVideoCost(params: { model: string; durationSeconds: number; inputDurationSeconds?: number }): number;
+/**
+ * Muse Realtime Voice cost in USD from handshake to socket close, including
+ * silence. Delegated tokens and web searches are billed separately.
+ * Returns zero for models without a session rate.
+ */
+export function calculateRealtimeVoiceCost(params: { model: string; sessionSeconds: number }): number;
 /** Estimate USD cost from input text or token counts and expected output tokens. */
 export function estimateCost(params: { model: string; inputTokens?: number; inputText?: string; expectedOutputTokens: number }): CostResult;
 /** Return USD prices per token, or undefined when the model has no pricing. */
@@ -1056,9 +1065,7 @@ export interface XAINamespace extends ProviderFunctionNamespace {
 }
 
 /**
- * Namespace for the Meta Model API (Muse Spark). Text-only on purpose: the
- * API has no embeddings, image, or video endpoints. Web search runs as a
- * built-in server-side tool.
+ * Meta Model API chat operations. Web search runs as a built-in server-side tool.
  */
 export interface MetaNamespace extends ProviderFunctionNamespace {
   Client: typeof MetaClient;
@@ -1141,6 +1148,8 @@ export interface TokensNamespace {
   calculateBatchCost: typeof calculateBatchCost;
   calculateImageCost: typeof calculateImageCost;
   calculateVideoCost: typeof calculateVideoCost;
+  /** Calculate connected session time charges, including silence. */
+  calculateRealtimeVoiceCost: typeof calculateRealtimeVoiceCost;
   estimateCost: typeof estimateCost;
   getCostPerToken: typeof getCostPerToken;
   getPricing: typeof getPricing;
@@ -1271,6 +1280,8 @@ export interface ChatoyantNamespace {
   calculateBatchCost: typeof calculateBatchCost;
   calculateImageCost: typeof calculateImageCost;
   calculateVideoCost: typeof calculateVideoCost;
+  /** Calculate connected session time charges, including silence. */
+  calculateRealtimeVoiceCost: typeof calculateRealtimeVoiceCost;
   estimateCost: typeof estimateCost;
   getCostPerToken: typeof getCostPerToken;
   getPricing: typeof getPricing;

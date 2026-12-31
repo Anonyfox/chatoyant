@@ -13,6 +13,7 @@ import {
   Tool,
   XAI,
   calculateCost,
+  calculateRealtimeVoiceCost,
   calculateVideoCost,
   createTool,
   detectProviderByModel,
@@ -132,6 +133,31 @@ describe("known adjacent production usage patterns", () => {
     assert.equal(await direct.chatSimple([Message.user("hi")]), "fake js");
     assert.equal(await viaProviders.chatSimple([Message.user("hi")]), "fake js");
     assert.equal(await viaAggregate.chatSimple([Message.user("hi")]), "fake js");
+  });
+
+  it("bills generated and input seconds for Muse Video 2 only", () => {
+    const model = "muse-video-2.0";
+    assert.equal(Tokens.getPricing(model).perSecond, 0.08);
+    assert.equal(calculateVideoCost({ model, durationSeconds: 6 }), 0.48);
+    const durations = { durationSeconds: 6, inputDurationSeconds: 4 };
+    assert.equal(Tokens.calculateVideoCost({ model, ...durations }), 0.8);
+    assert.equal(calculateVideoCost({ model: "grok-imagine-video-1.5", ...durations }), 0.48);
+    assert.equal(calculateVideoCost({ model: model + "-unknown", ...durations }), 0);
+    assert.equal(Tokens.hasContextWindow(model), false);
+  });
+
+  it("bills connected Muse Realtime Voice seconds including silence", () => {
+    const model = "muse-realtime-voice-1.0";
+    assert.equal(Tokens.calculateRealtimeVoiceCost, calculateRealtimeVoiceCost);
+    assert.equal(Chatoyant.calculateRealtimeVoiceCost, calculateRealtimeVoiceCost);
+    assert.equal(Tokens.getPricing(model).perSecond, 0.02 / 60);
+    assert.equal(calculateRealtimeVoiceCost({ model, sessionSeconds: 0 }), 0);
+    assert.equal(calculateRealtimeVoiceCost({ model, sessionSeconds: 1 }), 0.02 / 60);
+    assert.equal(calculateRealtimeVoiceCost({ model, sessionSeconds: 90 }), 0.03);
+    assert.equal(calculateRealtimeVoiceCost({ model: model + "-unknown", sessionSeconds: 60 }), 0);
+    assert.equal(calculateRealtimeVoiceCost({ model: "muse-video-2.0", sessionSeconds: 60 }), 0);
+    assert.equal(calculateVideoCost({ model, durationSeconds: 60 }), 0);
+    assert.equal(Tokens.hasContextWindow(model), false);
   });
 
   it("moves former token and provider detection subpaths to the root cleanly", () => {

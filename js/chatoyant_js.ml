@@ -209,6 +209,10 @@ let calculate_image_cost = Chatoyant_internal.public_calculate_image_cost
 let calculate_video_cost = Chatoyant_internal.public_calculate_video_cost
 [@@mel.as "calculateVideoCost"]
 
+let calculate_realtime_voice_cost =
+  Chatoyant_internal.public_calculate_realtime_voice_cost
+[@@mel.as "calculateRealtimeVoiceCost"]
+
 let estimate_cost = Chatoyant_internal.public_estimate_cost
 [@@mel.as "estimateCost"]
 

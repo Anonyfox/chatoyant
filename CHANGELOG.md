@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+### Added
+
+- [Muse Video 2](https://dev.meta.ai/docs/muse-video) costs $0.08 per generated second and $0.08 per input second for edits and continuations. Audio and reference images are included. Calculate it with `calculateVideoCost` (`inputDurationSeconds`) in JavaScript or `Chatoyant.Tokens.Pricing.calculate_video` (`input_duration_seconds`) in OCaml.
+- [Muse Realtime Voice](https://dev.meta.ai/docs/muse-realtime-voice) costs $0.02 per connected minute, metered by the second including silence. Delegated tokens and web searches are billed separately. Calculate it with `calculateRealtimeVoiceCost` in JavaScript or `Chatoyant.Tokens.Pricing.calculate_realtime_voice` in OCaml.
+
+Both SDKs use Meta’s [model IDs](https://dev.meta.ai/docs/models) and [published rates](https://dev.meta.ai/docs/pricing-rate-limits).
+
 ## 0.20.0 — 2026-12-29
 ### Added
 

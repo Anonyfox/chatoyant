@@ -986,6 +986,7 @@ const XAI_MODELS = Object.freeze([
 const META_MODELS = Object.freeze([
   "muse-spark-1.3", "muse-spark-1.3-contributor", "muse-wonder-1.0", "muse-ember-1.1", "muse-ember-1.0",
   "muse-spark-1.2", "muse-spark-1.1", "muse-spark-1.2-contributor",
+  "muse-video-2.0", "muse-realtime-voice-1.0",
 ]);
 const MODELS_BY_PROVIDER = Object.freeze({
   openai: OPENAI_MODELS,
@@ -1046,6 +1047,10 @@ const PRICING = Object.freeze({
   "muse-spark-1.3": { input: 1.25, output: 4.25, cached: 0.15 },
   "muse-spark-1.3-contributor": { input: 0.1, output: 0.2, cached: 0.002 },
   "muse-wonder-1.0": { input: 4, output: 20, cached: 0.2 },
+  // https://dev.meta.ai/docs/pricing-rate-limits (2026-12-31)
+  // Video input and output share a rate. Voice is $0.02 / 60 seconds.
+  "muse-video-2.0": { input: 0, output: 0, perSecond: 0.08 },
+  "muse-realtime-voice-1.0": { input: 0, output: 0, perSecond: 0.0003333333333333333 },
   "grok-imagine-image-2.0": { input: 0, output: 0, perImage: 0.04 },
   "grok-imagine-image-quality": { input: 0, output: 0, perImage: 0.04 },
   "grok-imagine-video-1.5": { input: 0, output: 0, perSecond: 0.08 },
@@ -1499,7 +1504,15 @@ function calculateImageCost(params) {
 }
 
 function calculateVideoCost(params) {
-  return (getPricing(params.model)?.perSecond || 0) * (params.durationSeconds || 0);
+  if (params.model === "muse-realtime-voice-1.0") return 0;
+  let seconds = params.durationSeconds || 0;
+  if (params.model === "muse-video-2.0") seconds += params.inputDurationSeconds || 0;
+  return (getPricing(params.model)?.perSecond || 0) * seconds;
+}
+
+function calculateRealtimeVoiceCost({ model, sessionSeconds }) {
+  if (model !== "muse-realtime-voice-1.0") return 0;
+  return getPricing(model).perSecond * sessionSeconds;
 }
 
 function getContextWindow(model) {
@@ -1585,7 +1598,7 @@ const Tokens = Object.freeze({
   estimateTokens, estimateTokensMany, estimateTokensWithRatio, estimatePromptTokens,
   estimateMessageTokens, estimateChatTokens, estimateSystemPromptTokens,
   getMessageOverhead, calculateAvailableTokens, messagesFitBudget,
-  calculateCost, calculateCostCustom, calculateBatchCost, calculateImageCost, calculateVideoCost,
+  calculateCost, calculateCostCustom, calculateBatchCost, calculateImageCost, calculateVideoCost, calculateRealtimeVoiceCost,
   estimateCost, getCostPerToken, getPricing, hasPricing,
   getContextWindow, hasContextWindow,
   splitText, truncateContent, fitMessages, paginateMessages, estimateChunkCount,
@@ -2021,7 +2034,7 @@ return {
   estimateTokens, estimateTokensWithRatio, estimateTokensMany, estimatePromptTokens,
   estimateMessageTokens, estimateChatTokens, estimateSystemPromptTokens, getMessageOverhead,
   calculateAvailableTokens, messagesFitBudget, getPricing, hasPricing, getCostPerToken,
-  calculateCost, calculateCostCustom, estimateCost, calculateBatchCost, calculateImageCost, calculateVideoCost,
+  calculateCost, calculateCostCustom, estimateCost, calculateBatchCost, calculateImageCost, calculateVideoCost, calculateRealtimeVoiceCost,
   getContextWindow, hasContextWindow, truncateContent, splitText, fitMessages, paginateMessages, estimateChunkCount,
   providerBaseUrl, providerApiKey, providerRequestRaw, providerRequest, providerRequestGet,
   providerListModels, providerListModelIds, providerGetModel, providerModelExists,
@@ -2178,6 +2191,10 @@ let calculate_image_cost_fn : js_function =
 let calculate_video_cost_fn : js_function =
   [%mel.raw {| compatibility_surface.calculateVideoCost |}]
 [@@mel.as "calculateVideoCost"]
+
+let calculate_realtime_voice_cost_fn : js_function =
+  [%mel.raw {| compatibility_surface.calculateRealtimeVoiceCost |}]
+[@@mel.as "calculateRealtimeVoiceCost"]
 
 let estimate_cost_fn : js_function =
   [%mel.raw {| compatibility_surface.estimateCost |}]
@@ -4216,8 +4233,7 @@ Object.freeze({
 |}]
 [@@mel.as "XAI"]
 
-(* Meta Model API (Muse Spark). Text-only namespace on purpose: the API has no
-   embeddings, image, or video endpoints. *)
+(* The Meta namespace exposes chat operations only. *)
 let meta_namespace : js_value =
   [%mel.raw
     {|
@@ -4437,6 +4453,7 @@ Object.freeze({
   calculateBatchCost,
   calculateImageCost,
   calculateVideoCost,
+  calculateRealtimeVoiceCost,
   estimateCost,
   getCostPerToken,
   getPricing,
@@ -4613,6 +4630,9 @@ let public_calculate_image_cost : js_function =
 
 let public_calculate_video_cost : js_function =
   [%mel.raw {| calculateVideoCost |}]
+
+let public_calculate_realtime_voice_cost : js_function =
+  [%mel.raw {| calculateRealtimeVoiceCost |}]
 
 let public_estimate_cost : js_function = [%mel.raw {| estimateCost |}]
 let public_get_cost_per_token : js_function = [%mel.raw {| getCostPerToken |}]

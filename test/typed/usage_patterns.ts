@@ -17,6 +17,7 @@ import {
   Tokens,
   XAI,
   calculateCost,
+  calculateRealtimeVoiceCost,
   calculateVideoCost,
   createOpenAIClient,
   createTool,
@@ -150,6 +151,10 @@ assertType<number>(estimateTokens("hello"));
 assertType<number>(Tokens.estimateTokens("hello"));
 assertType<number>(calculateCost({ model: "gpt-4o", inputTokens: 1000, outputTokens: 500 }).total);
 assertType<number>(calculateVideoCost({ model: "grok-imagine-video", durationSeconds: 10 }));
+assertType<number>(Tokens.calculateVideoCost({ model: "muse-video-2.0", durationSeconds: 6, inputDurationSeconds: 4 }));
+assertType<number>(calculateRealtimeVoiceCost({ model: "muse-realtime-voice-1.0", sessionSeconds: 90 }));
+assertType<typeof calculateRealtimeVoiceCost>(Chatoyant.calculateRealtimeVoiceCost);
+assertType<typeof calculateRealtimeVoiceCost>(Tokens.calculateRealtimeVoiceCost);
 assertType<ProviderId | null>(detectProviderByModel("openai/gpt-4o"));
 assertType<readonly string[]>(getModelsForProvider("openai"));
 assertType<typeof ProviderError>(Providers.ProviderError);

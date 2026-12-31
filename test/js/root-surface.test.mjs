@@ -53,6 +53,7 @@ describe("public root package surface", () => {
       "calculateCost",
       "calculateCostCustom",
       "calculateImageCost",
+      "calculateRealtimeVoiceCost",
       "calculateVideoCost",
       "createAnthropicClient",
       "createLocalClient",

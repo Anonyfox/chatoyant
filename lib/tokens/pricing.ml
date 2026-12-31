@@ -79,6 +79,11 @@ let all =
     (* >200K input (including cached tokens) bills 0.30/1.50/0.012, not modelled. *)
     ("muse-ember-1.0", p ~input:0.1 ~output:0.5 ~cached:0.004 ());
     ("muse-wonder-1.0", p ~input:4.0 ~output:20.0 ~cached:0.2 ());
+    (* https://dev.meta.ai/docs/pricing-rate-limits (2026-12-31)
+       Video input and output share a rate. Voice is $0.02 / 60 seconds. *)
+    ("muse-video-2.0", p ~input:0.0 ~output:0.0 ~per_second:0.08 ());
+    ( "muse-realtime-voice-1.0",
+      p ~input:0.0 ~output:0.0 ~per_second:0.0003333333333333333 () );
     ("grok-imagine-image-2.0", p ~input:0.0 ~output:0.0 ~per_image:0.04 ());
     ("grok-imagine-image-quality", p ~input:0.0 ~output:0.0 ~per_image:0.04 ());
     ("grok-imagine-video-1.5", p ~input:0.0 ~output:0.0 ~per_second:0.08 ());
@@ -346,3 +351,17 @@ let get ?fallback model =
           | None -> fallback))
 
 let has model = Option.is_some (List.assoc_opt model all)
+
+let calculate_video ?(input_duration_seconds = 0) ~model ~duration_seconds () =
+  match model with
+  | "muse-realtime-voice-1.0" -> 0.0
+  | "muse-video-2.0" ->
+      Cost.calculate_video ~pricing:(get model)
+        ~duration_seconds:(duration_seconds + input_duration_seconds)
+  | _ -> Cost.calculate_video ~pricing:(get model) ~duration_seconds
+
+let calculate_realtime_voice ~model ~session_seconds =
+  match (model, get model) with
+  | "muse-realtime-voice-1.0", Some { per_second = Some price; _ } ->
+      price *. Float.of_int session_seconds
+  | _ -> 0.0

@@ -1958,3 +1958,34 @@ let () =
     Chatoyant.Provider.Registry.detect_by_model "gpt-6.1-terra"
     = Some Chatoyant.Provider.Provider.Openai);
   ()
+
+let () =
+  let open Chatoyant.Tokens in
+  let video = "muse-video-2.0" in
+  let voice = "muse-realtime-voice-1.0" in
+  List.iter
+    (fun model ->
+      assert_true "exact media price" (Pricing.has model);
+      assert_true "no context window" (Context_window.get model = None);
+      assert_true "no family price" (Pricing.get (model ^ "-unknown") = None))
+    [ video; voice ];
+  let generated model =
+    Cost.calculate_video ~pricing:(Pricing.get model) ~duration_seconds:6
+  in
+  let edited model =
+    let open Pricing in
+    calculate_video ~model ~duration_seconds:6 ~input_duration_seconds:4 ()
+  in
+  assert_true "generated video" (generated video = 0.48);
+  assert_true "input and generated video" (edited video = 0.8);
+  assert_true "voice has no video rate" (edited voice = 0.0);
+  assert_true "xAI video" (generated "grok-imagine-video" = 6.0 *. 0.05);
+  assert_true "xAI ignores input" (edited "grok-imagine-video-1.5" = 0.48);
+  let session session_seconds =
+    Pricing.calculate_realtime_voice ~model:voice ~session_seconds
+  in
+  assert_true "empty session" (session 0 = 0.0);
+  assert_true "one silent second" (session 1 = 0.02 /. 60.0);
+  assert_true "connected time including silence" (session 90 = 0.03);
+  assert_true "video has no session rate"
+    (Pricing.calculate_realtime_voice ~model:video ~session_seconds:60 = 0.0)

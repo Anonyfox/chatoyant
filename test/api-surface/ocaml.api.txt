@@ -806,6 +806,8 @@ lib/tokens/message_budget.mli::val fit: val fit : ?provider:provider -> max_toke
 lib/tokens/message_budget.mli::val fits: val fits : ?provider:provider -> max_tokens:int -> message list -> bool
 lib/tokens/message_budget.mli::val get_overhead: val get_overhead : ?provider:provider -> unit -> overhead
 lib/tokens/pricing.mli::val all: val all : (string * Cost.pricing) list
+lib/tokens/pricing.mli::val calculate_realtime_voice: val calculate_realtime_voice : model:string -> session_seconds:int -> float
+lib/tokens/pricing.mli::val calculate_video: val calculate_video : ?input_duration_seconds:int -> model:string -> duration_seconds:int -> unit -> float
 lib/tokens/pricing.mli::val get: val get : ?fallback:Cost.pricing -> string -> Cost.pricing option
 lib/tokens/pricing.mli::val has: val has : string -> bool
 lib/tokens/token_estimate.mli::type content_kind: type content_kind = English | Code | Cjk | Mixed
