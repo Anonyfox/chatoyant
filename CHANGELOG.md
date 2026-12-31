@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.20.1 — 2026-12-31
 ### Added
 
 - [Muse Video 2](https://dev.meta.ai/docs/muse-video) costs $0.08 per generated second and $0.08 per input second for edits and continuations. Audio and reference images are included. Calculate it with `calculateVideoCost` (`inputDurationSeconds`) in JavaScript or `Chatoyant.Tokens.Pricing.calculate_video` (`input_duration_seconds`) in OCaml.
