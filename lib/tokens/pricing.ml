@@ -68,6 +68,9 @@ let all =
     ( "claude-haiku-5-5",
       p ~input:0.1 ~output:0.5 ~cached:0.01 ~cache_write_5m:0.125
         ~cache_write_1h:0.2 () );
+    (* Promotional beta rate (50% off list 2/6/0.2).
+       >=256K prompt tokens bill at the long-context tier, not modelled. *)
+    ("grok-5-beta", p ~input:1.0 ~output:3.0 ~cached:0.1 ());
     ("grok-4.7", p ~input:2.0 ~output:6.0 ~cached:0.5 ());
     ("grok-4.6", p ~input:2.0 ~output:6.0 ~cached:0.5 ());
     (* >=200K prompt tokens bill 2x, not modelled. *)

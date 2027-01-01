@@ -974,7 +974,7 @@ const ANTHROPIC_MODELS = Object.freeze([
   "claude-3-opus-20240229", "claude-3-haiku-20240307",
 ]);
 const XAI_MODELS = Object.freeze([
-  "grok-4.7", "grok-4.6", "grok-build-0.1", "grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-video-1.5", "grok-imagine-video-1.5-lite",
+  "grok-5-beta", "grok-4.7", "grok-4.6", "grok-build-0.1", "grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-video-1.5", "grok-imagine-video-1.5-lite",
   "grok-4.5", "grok-4.3",
   "grok-4.20-0309-reasoning", "grok-4.20-0309-non-reasoning", "grok-4.20-multi-agent-0309",
   // retired on the provider's first-party API as of 2026-10; kept so existing ids still resolve
@@ -1040,6 +1040,7 @@ const PRICING = Object.freeze({
   "claude-sonnet-5-5": { input: 2, output: 10, cached: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
   // Prompts >100K tokens bill 0.50/2.50/0.05/0.625/1, not modelled.
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cached: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2 },
+  "grok-5-beta": { input: 1, output: 3, cached: 0.1 },
   "grok-4.7": { input: 2, output: 6, cached: 0.5 },
   "grok-4.6": { input: 2, output: 6, cached: 0.5 },
   // >=200K prompt tokens bill 2x, not modelled.
@@ -1206,6 +1207,7 @@ const CONTEXT_WINDOWS = Object.freeze({
   "gpt-5.6-cyber": 400000,
   "gpt-5.3-codex": 400000,
   "chat-latest": 400000,
+  "grok-5-beta": 576000,
   "grok-4.7": 500000,
   "grok-4.6": 500000,
   "grok-build-0.1": 256000,

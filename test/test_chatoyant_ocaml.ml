@@ -1780,6 +1780,10 @@ let () =
   check_price "claude-sonnet-5-6" 2.0 10.0 (Some 0.1) (Some 2.5) (Some 4.0);
   check_price "claude-sonnet-5-5" 2.0 10.0 (Some 0.1) (Some 2.5) (Some 4.0);
   check_price "claude-haiku-5-5" 0.1 0.5 (Some 0.01) (Some 0.125) (Some 0.2);
+  assert_true "grok-5-beta exact price"
+    (Chatoyant.Tokens.Pricing.has "grok-5-beta");
+  check_price "grok-5-beta" 1.0 3.0 (Some 0.1) None None;
+  check_price "grok-unknown" 2.0 6.0 (Some 0.5) None None;
   check_price "grok-4.7" 2.0 6.0 (Some 0.5) None None;
   check_price "grok-4.6" 2.0 6.0 (Some 0.5) None None;
   check_price "grok-build-0.1" 1.0 2.0 (Some 0.2) None None;
@@ -1864,6 +1868,8 @@ let () =
     (Option.get (Chatoyant.Tokens.Context_window.get "gpt-5.3-codex"));
   assert_equal_int 400_000
     (Option.get (Chatoyant.Tokens.Context_window.get "chat-latest"));
+  assert_equal_int 576_000
+    (Option.get (Chatoyant.Tokens.Context_window.get "grok-5-beta"));
   assert_equal_int 500_000
     (Option.get (Chatoyant.Tokens.Context_window.get "grok-4.7"));
   assert_equal_int 500_000
@@ -1877,6 +1883,8 @@ let () =
   assert_equal_provider Chatoyant.Provider.Provider.Anthropic
     (Option.get
        (Chatoyant.Provider.Registry.detect_by_model "claude-haiku-5-5"));
+  assert_equal_provider Chatoyant.Provider.Provider.Xai
+    (Option.get (Chatoyant.Provider.Registry.detect_by_model "grok-5-beta"));
   assert_equal_provider Chatoyant.Provider.Provider.Xai
     (Option.get (Chatoyant.Provider.Registry.detect_by_model "grok-4.7"));
   assert_equal_provider Chatoyant.Provider.Provider.Meta
