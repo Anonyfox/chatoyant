@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.20.2 — 2027-01-01
 ### Added
 
 - Add xAI grok-5-beta: 576,000-token context; beta promotional pricing per million tokens input $1.00, cached input $0.10, output $3.00 (list $2.00 / $0.20 / $6.00); prompts >= 256k are billed at the long-context tier, not modelled here.
