@@ -274,9 +274,14 @@ Also recognized: gpt-6.1-terra (text/image input, 1,050,000 context tokens,
 128,000 max output tokens), gpt-6-cyber, gpt-6-sol, gpt-5.6-cyber, gpt-5.5-cyber, gpt-5.5-cyber-preview, gpt-5.3-codex,
 chat-latest, gpt-5-search-api, claude-mythos-5-2, gpt-6-astra, gpt-6.1-sol, claude-fable-5-1,
 claude-mythos-5-1, claude-mythos-5, claude-opus-5-5,
-claude-opus-5, grok-4.6, grok-build-0.1, muse-spark-1.3-contributor,
+claude-opus-5, grok-5-beta, grok-4.6, grok-build-0.1, muse-spark-1.3-contributor,
 muse-wonder-1.0, muse-ember-1.0, grok-imagine-image-2.0, grok-imagine-image-quality,
 grok-imagine-video-1.5, and grok-imagine-video-1.5-lite.
+
+grok-5-beta has 576,000 context tokens. Its promotional beta price is
+$1.00/$3.00/$0.10 per million input/output/cached input tokens (list price
+$2.00/$6.00/$0.20). Prompts of 256K tokens or more are billed at the
+long-context tier, which the accounting table does not model.
 
 GPT-6 Cyber has 1,050,000 context tokens and costs $20/$100/$2 per
 million input/output/cached input tokens. Claude Fable/Mythos 5.2 have
